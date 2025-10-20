@@ -1,0 +1,1055 @@
+/* Profile Header */
+.profile-header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+    padding: 140px 0 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.profile-header::after {
+    content: "";
+    position: absolute;
+    bottom: -30%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+}
+
+.profile-header h1 {
+    color: var(--white);
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.profile-header p {
+    color: var(--white);
+    font-size: 1.3rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* Section Title */
+.section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--dark-gray);
+    margin-bottom: 1rem;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title h2::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--orange), var(--primary-red));
+    border-radius: 2px;
+}
+
+.section-title p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Kepala Sekolah Section */
+.kepala-sekolah-section {
+    padding: 80px 0;
+    background: var(--white);
+}
+
+.kepala-sekolah-image {
+    position: relative;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.kepala-sekolah-image img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    object-fit: cover;
+    height: 500px;
+}
+
+.default-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+    color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.kepala-sekolah-content {
+    padding: 20px;
+}
+
+.badge-role {
+    display: inline-block;
+    padding: 8px 20px;
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    color: var(--white);
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.kepala-sekolah-content h2 {
+    font-size: 2.5rem;
+    color: var(--dark-gray);
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.nip {
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 15px;
+}
+
+.kualifikasi {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.kualifikasi i {
+    font-size: 1.3rem;
+}
+
+.deskripsi {
+    color: #555;
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+/* Visi Misi Section */
+.visi-misi-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.visi-card,
+.misi-card {
+    background: var(--white);
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.visi-card:hover,
+.misi-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.visi-card .icon-box {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.misi-card .icon-box {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.visi-card h3,
+.misi-card h3 {
+    color: var(--dark-gray);
+    font-weight: bold;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.visi-card p {
+    color: #555;
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+.misi-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.misi-card ul li {
+    padding: 12px 0;
+    color: #555;
+    font-size: 1.05rem;
+    position: relative;
+    padding-left: 30px;
+    line-height: 1.6;
+}
+
+.misi-card ul li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--orange);
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+/* Struktur Organisasi Section - Carousel Style */
+.struktur-organisasi-section {
+    padding: 80px 0;
+    background: var(--white);
+    overflow: hidden;
+}
+
+/* Staff Slider Wrapper */
+.staff-slider-wrapper {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 500px;
+    perspective: 1500px;
+}
+
+.staff-slider {
+    position: relative;
+    width: 100%;
+    height: 70%;
+}
+
+.staff-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 350px;
+    background: var(--white);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    z-index: 1;
+}
+
+.staff-card.active {
+    opacity: 1;
+    z-index: 3;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.staff-card.prev {
+    opacity: 0.4;
+    z-index: 2;
+    transform: translate(-130%, -50%) scale(0.85);
+    pointer-events: none;
+}
+
+.staff-card.next {
+    opacity: 0.4;
+    z-index: 2;
+    transform: translate(30%, -50%) scale(0.85);
+    pointer-events: none;
+}
+
+/* Hover effect tetap untuk card aktif */
+.staff-card.active:hover {
+    transform: translate(-50%, -50%) scale(1.03);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.staff-image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+.staff-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+}
+
+.staff-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all 0.5s ease;
+}
+
+.staff-image:hover img {
+    transform: scale(1.1);
+}
+
+.default-avatar-small {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(15, 116, 188, 0.7), rgba(141, 40, 142, 0.7));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.staff-image:hover .image-overlay {
+    opacity: 1;
+}
+
+.play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--primary-red);
+    transition: all 0.3s ease;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.staff-image:hover .play-icon {
+    transform: translate(-50%, -50%) scale(1);
+    background: var(--white);
+}
+
+.staff-info {
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.staff-info h4 {
+    color: var(--dark-gray);
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.staff-jabatan {
+    display: inline-block;
+    padding: 5px 15px;
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    color: var(--white);
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.staff-kualifikasi {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 8px 0;
+}
+
+.staff-nip {
+    color: #999;
+    font-size: 0.85rem;
+    margin-top: 5px;
+}
+
+/* Staff Slider Controls */
+.staff-slider-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1rem;
+    z-index: 10;
+}
+
+.staff-slider-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: var(--white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 15px rgba(177, 13, 20, 0.3);
+}
+
+.staff-slider-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 7px 20px rgba(177, 13, 20, 0.4);
+}
+
+.staff-slider-btn:active {
+    transform: scale(0.95);
+}
+
+/* /* Fasilitas Section - Carousel Style */
+.fasilitas-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    overflow: hidden;
+}
+
+/* Facility Slider Wrapper */
+.facility-slider-wrapper {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 500px;
+    perspective: 1500px;
+}
+
+.facility-slider {
+    position: relative;
+    width: 100%;
+    height: 70%;
+}
+
+.facility-card-dynamic {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 350px;
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden; /* Penting untuk border-radius pada child */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.facility-card-dynamic.active {
+    opacity: 1;
+    z-index: 3;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.facility-card-dynamic.prev {
+    opacity: 0.4;
+    z-index: 2;
+    transform: translate(-130%, -50%) scale(0.85);
+    pointer-events: none; /* Kartu ini tidak bisa di-hover */
+}
+
+.facility-card-dynamic.next {
+    opacity: 0.4;
+    z-index: 2;
+    transform: translate(30%, -50%) scale(0.85);
+    pointer-events: none; /* Kartu ini tidak bisa di-hover */
+}
+
+/* Efek Hover untuk kartu aktif SAJA */
+.facility-card-dynamic.active:hover {
+    transform: translate(-50%, -50%) scale(1.03); /* Tambahkan scale saat hover */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15); /* Tambahkan shadow saat hover */
+}
+
+/* --- Gabungkan Aturan untuk Gambar Staff dan Fasilitas (Tetap Sama) --- */
+.facility-image-wrapper,
+.staff-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 200px; /* Tetapkan tinggi untuk fasilitas */
+    overflow: hidden;
+    background: #f8f9fa;
+}
+
+/* Khusus untuk staff-image-wrapper, pastikan kotak */
+.staff-image-wrapper {
+    aspect-ratio: 1;
+}
+
+.facility-image,
+.staff-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer; /* Indikator bisa diklik */
+    position: relative;
+}
+
+.facility-image img,
+.staff-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all 0.5s ease; /* Transisi zoom */
+}
+
+/* Efek Hover untuk GAMBAR di dalam kartu (aktif atau tidak) */
+.facility-image:hover img,
+.staff-image:hover img {
+    transform: scale(1.1); /* Efek zoom gambar saat hover */
+}
+
+.default-avatar-small {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Overlay untuk efek hover pada gambar staff dan fasilitas */
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(15, 116, 188, 0.7), rgba(141, 40, 142, 0.7));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.facility-image:hover .image-overlay,
+.staff-image:hover .image-overlay {
+    opacity: 1; /* Munculkan saat hover */
+}
+
+/* Play Icon / Zoom Icon untuk staff dan fasilitas */
+.play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--primary-red);
+    transition: all 0.3s ease;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.facility-image:hover .play-icon,
+.staff-image:hover .play-icon {
+    transform: translate(-50%, -50%) scale(1);
+    background: var(--white);
+}
+
+.facility-icon-default {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.facility-icon-default i {
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.facility-content {
+    padding: 1.5rem;
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.facility-content h4 {
+    color: var(--dark-gray);
+    font-weight: bold;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.facility-content p {
+    color: #666;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+/* ... (CSS untuk slider controls, modal, map, dll tetap sama) ... */
+
+/* Facility Slider Controls */
+.facility-slider-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1rem;
+    z-index: 10;
+}
+
+.facility-slider-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: var(--white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 15px rgba(177, 13, 20, 0.3);
+}
+
+.facility-slider-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 7px 20px rgba(177, 13, 20, 0.4);
+}
+
+.facility-slider-btn:active {
+    transform: scale(0.95);
+}
+
+/* Modal Preview */
+#imageModalPreview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+#imageModalPreview.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+#imageModalClose {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10001;
+}
+
+#imageModalClose:hover {
+    background: var(--primary-red);
+    transform: rotate(90deg);
+}
+
+#imageModalMedia {
+    max-width: 80%;
+    max-height: 80vh;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#imageModalMedia img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.no-image-message {
+    color: white;
+    font-size: 1.5rem;
+    padding: 20px;
+}
+
+#imageModalInfo {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: white;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 20px;
+    border-radius: 20px;
+    max-width: 80%;
+}
+
+#imageModalTitle {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Map Section */
+.map-section {
+    padding: 80px 0;
+    background: var(--white);
+}
+
+.map-container {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    height: 100%;
+}
+
+#map {
+    height: 100%;
+    width: 100%;
+}
+
+.custom-marker {
+    background: none;
+    border: none;
+}
+
+.contact-info-card {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    color: var(--white);
+    height: 100%;
+}
+
+.contact-info-card h3 {
+    color: var(--white);
+    font-weight: bold;
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.contact-item {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.contact-item:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.contact-item i {
+    font-size: 1.5rem;
+    color: var(--orange);
+    min-width: 30px;
+    margin-top: 5px;
+}
+
+.contact-item strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 5px;
+    color: var(--white);
+}
+
+.contact-item p {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.social-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.social-btn:hover {
+    background: var(--orange);
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(255, 121, 0, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .profile-header h1 {
+        font-size: 2.2rem;
+    }
+
+    .profile-header p {
+        font-size: 1.1rem;
+    }
+
+    .kepala-sekolah-content h2 {
+        font-size: 2rem;
+    }
+
+    .section-title h2 {
+        font-size: 2rem;
+    }
+
+    .map-container {
+        height: 400px;
+        margin-bottom: 30px;
+    }
+
+    /* Carousel Responsive */
+    .staff-slider-wrapper,
+    .facility-slider-wrapper {
+        height: 480px;
+    }
+
+    .staff-card,
+    .facility-card-dynamic {
+        max-width: 320px;
+    }
+}
+
+@media (max-width: 767px) {
+    .profile-header {
+        padding: 100px 0 60px;
+    }
+
+    .profile-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .kepala-sekolah-section,
+    .visi-misi-section,
+    .struktur-organisasi-section,
+    .fasilitas-section,
+    .map-section {
+        padding: 60px 0;
+    }
+
+    .kepala-sekolah-content h2 {
+        font-size: 1.6rem;
+    }
+
+    .section-title h2 {
+        font-size: 1.6rem;
+    }
+
+    .facility-card i {
+        font-size: 2.5rem;
+    }
+
+    .map-container {
+        height: 350px;
+    }
+
+    .contact-info-card {
+        margin-top: 30px;
+    }
+
+    /* Carousel Responsive */
+    .staff-slider-wrapper,
+    .facility-slider-wrapper {
+        height: 520px;
+    }
+
+    .staff-card,
+    .facility-card-dynamic {
+        max-width: 90%;
+    }
+
+    .staff-card.prev,
+    .facility-card-dynamic.prev {
+        transform: translate(-150%, -50%) scale(0.75);
+        opacity: 0.2;
+    }
+
+    .staff-card.next,
+    .facility-card-dynamic.next {
+        transform: translate(50%, -50%) scale(0.75);
+        opacity: 0.2;
+    }
+
+    .staff-slider-controls,
+    .facility-slider-controls {
+        bottom: 10px;
+    }
+
+    .staff-slider-btn,
+    .facility-slider-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+
+    .facility-image-wrapper,
+    .facility-icon-default {
+        height: 180px;
+    }
+
+    .facility-content h4 {
+        font-size: 1.1rem;
+    }
+
+    .facility-content p {
+        font-size: 0.95rem;
+    }
+}
+
+/* Animasi modal (opsional) */
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+#imageModalPreview.active .modal-content-wrapper {
+    animation: modalSlideIn 0.4s ease;
+}
+
+/* Styling untuk Leaflet Tooltip (jika digunakan nanti) */
+.leaflet-tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    border: 2px solid #B10D14;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+    border-color: #B10D14 transparent;
+}
+
+.leaflet-tooltip a {
+    color: #B10D14 !important;
+    text-decoration: underline !important;
+    font-size: 0.9em;
+    display: block;
+    margin-top: 5px;
+}
+
+.leaflet-tooltip a:hover {
+    color: #8a0a0f !important;
+}

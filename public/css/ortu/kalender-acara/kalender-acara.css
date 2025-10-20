@@ -1,0 +1,1002 @@
+/* public/css/kepsek/kalender-acara/kalender-acara.css */
+
+:root {
+    --primary-red: #b10d14;
+    --white: #ffffff;
+    --dark-gray: #3d3d3d;
+    --orange: #f7931b;
+    --purple: #8d288e;
+    --blue: #0f74bc;
+    --green: #28a745;
+    --light-bg: #f8f9fa;
+}
+
+/* ============================================
+   PAGE HEADER STYLING
+============================================ */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: linear-gradient(
+        135deg,
+        rgba(177, 13, 20, 0.05),
+        rgba(247, 147, 27, 0.05)
+    );
+    border-radius: 15px;
+    border-left: 5px solid var(--primary-red);
+}
+
+.page-header-left h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark-gray);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.page-header-left h2 i {
+    color: var(--primary-red);
+    font-size: 1.8rem;
+}
+
+.page-header-left p {
+    color: #666;
+    margin: 0.25rem 0 0 0;
+    font-size: 0.95rem;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: var(--white);
+    border: none;
+    padding: 0.875rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(177, 13, 20, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-add::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-add:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-add:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(177, 13, 20, 0.4);
+}
+
+.btn-add:active {
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   CALENDAR WRAPPER
+============================================ */
+.calendar-wrapper {
+    margin-bottom: 2rem;
+}
+
+.calendar-card {
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    border: none;
+    background: var(--white);
+}
+
+.calendar-card .card-body {
+    padding: 2rem;
+}
+
+/* Calendar Legend */
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1rem;
+    background: linear-gradient(
+        135deg,
+        rgba(177, 13, 20, 0.03),
+        rgba(247, 147, 27, 0.03)
+    );
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--dark-gray);
+}
+
+.legend-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.legend-dot.today {
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+}
+
+.legend-dot.holiday {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.legend-dot.weekend {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+}
+
+.legend-dot.event {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+}
+
+/* ============================================
+   FULLCALENDAR ENHANCED STYLING
+============================================ */
+.fc {
+    background: white;
+    border-radius: 15px;
+    padding: 0;
+}
+
+.fc .fc-toolbar {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    background: linear-gradient(
+        135deg,
+        rgba(177, 13, 20, 0.05),
+        rgba(247, 147, 27, 0.05)
+    );
+    border-radius: 12px;
+}
+
+.fc .fc-toolbar-title {
+    color: var(--dark-gray);
+    font-weight: 700;
+    font-size: 1.75rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    letter-spacing: -0.5px;
+}
+.fc .fc-col-header-cell-cushion {
+    display: inline-block;
+    padding: 2px 4px;
+    color: white;
+    text-decoration: none;
+}
+.fc .fc-button {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    border: none;
+    color: white;
+    border-radius: 10px;
+    padding: 0.65rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(177, 13, 20, 0.25);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: capitalize;
+}
+
+.fc .fc-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(177, 13, 20, 0.35);
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+}
+
+.fc .fc-button:active {
+    transform: translateY(0);
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.2),
+        0 4px 12px rgba(177, 13, 20, 0.3);
+}
+
+.fc .fc-button-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.fc .fc-button-group {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* ============================================
+   FULLCALENDAR ENHANCED STYLING (Lanjutan)
+============================================ */
+
+/* Day Grid Styling */
+.fc .fc-scrollgrid {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #e9ecef;
+}
+
+.fc .fc-col-header-cell {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: white;
+    font-weight: 600;
+    padding: 0.75rem 0;
+    text-align: center;
+    border: none !important; /* Override border default */
+}
+
+.fc .fc-daygrid-day {
+    border: 1px solid #e9ecef;
+    transition: background-color 0.2s ease;
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+    background-color: rgba(
+        130,
+        13,
+        177,
+        0.08
+    ) !important; /* Lebih lembut dari warna solid */
+    position: relative;
+}
+
+.fc .fc-daygrid-day.fc-day-today::before {
+    content: "Hari Ini";
+    position: absolute;
+    bottom: 86px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 600;
+    color: #d635dc;
+    background-color: rgb(255, 255, 255);
+    padding: 0 3px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+.fc .fc-daygrid-day.fc-day-sun,
+.fc .fc-daygrid-day.fc-day-sat {
+    background-color: rgba(255, 0, 0, 0.274); /* Latar abu muda untuk weekend */
+}
+
+.fc .fc-daygrid-day.fc-day-sun.fc-day-today,
+.fc .fc-daygrid-day.fc-day-sat.fc-day-today {
+    background-color: rgba(
+        8, 255, 0, 0.32
+    ) !important; /* Gabungan warna weekend dan hari ini */
+}
+
+/* Styling untuk hari libur nasional */
+.fc .fc-daygrid-day.libur-nasional {
+    background-color: rgba(
+        220,
+        53,
+        69,
+        0.15
+    ) !important; /* Merah muda untuk libur */
+    position: relative;
+}
+
+.fc .fc-daygrid-day.libur-nasional::after {
+    content: "Libur";
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #dc3545;
+    background-color: rgba(255, 255, 255, 0.7);
+    padding: 0 3px;
+    border-radius: 3px;
+    z-index: 10;
+}
+
+.fc .fc-daygrid-day.fc-day-today.libur-nasional {
+    background-color: rgba(
+        220,
+        53,
+        69,
+        0.25
+    ) !important; /* Gabungan warna libur dan hari ini */
+}
+
+.fc .fc-daygrid-day.fc-day-today.libur-nasional::before {
+    background: linear-gradient(
+        135deg,
+        #dc3545,
+        #c82333
+    ); /* Warna garis indikator berubah untuk libur */
+}
+
+.fc .fc-daygrid-day-number {
+    padding: 6px 8px;
+    font-weight: 500;
+    color: var(--dark-gray);
+    display: inline-block;
+}
+
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+.fc .fc-daygrid-event {
+    margin: 1px 2px;
+    border-radius: 6px;
+    font-size: 0.8em;
+    padding: 2px 6px;
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    background-color: rgb(161, 173, 245);
+}
+
+.fc .fc-daygrid-event:hover {
+    opacity: 0.9;
+}
+
+.fc-event {
+    color: rgb(0, 0, 0) !important;
+    font-weight: 500;
+}
+
+.fc .fc-list-event-title,
+.fc .fc-timegrid-event-title {
+    font-weight: 500;
+}
+
+.fc .fc-list-event-dot {
+    border-color: currentColor;
+}
+
+.fc .fc-list-event {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* ============================================
+   SECTION HEADER STYLING (Daftar Acara)
+============================================ */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid rgba(177, 13, 20, 0.1);
+}
+
+.section-header h4 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--dark-gray);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-header h4 i {
+    color: var(--primary-red);
+}
+
+.filter-info {
+    font-size: 0.9rem;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.filter-info i {
+    color: var(--orange);
+}
+
+/* ============================================
+   CUSTOM TABS STYLING
+============================================ */
+.custom-tabs .nav-link {
+    border: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-radius: 12px 12px 0 0;
+    color: #6c757d;
+    font-weight: 600;
+    padding: 0.875rem 1.75rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+}
+
+.custom-tabs .nav-link:hover {
+    color: var(--primary-red);
+    background-color: rgba(177, 13, 20, 0.05);
+}
+
+.custom-tabs .nav-link.active,
+.custom-tabs .nav-item.show .nav-link {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    border-color: #dee2e6 #dee2e6 var(--white);
+    border-bottom: 2px solid var(--white);
+    box-shadow: 0 -2px 8px rgba(177, 13, 20, 0.2);
+}
+
+/* ============================================
+   STYLING UNTUK PARTIAL: acara-list
+============================================ */
+.acara-card {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+    border: none;
+    margin-bottom: 1.25rem;
+    border-left: 5px solid var(--primary-red); /* Gaya default, bisa di-override */
+    background: var(--white);
+    position: relative;
+    z-index: 1;
+}
+
+.acara-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.1),
+        rgba(255, 255, 255, 0)
+    );
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.acara-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.acara-card:hover::before {
+    opacity: 1;
+}
+
+.acara-card .card-body {
+    padding: 1.5rem;
+}
+
+.acara-card .card-title {
+    font-weight: 700;
+    color: var(--dark-gray);
+    margin-bottom: 0.75rem;
+    font-size: 1.15rem;
+    line-height: 1.4;
+}
+
+.acara-card .card-text {
+    color: #555;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.acara-card .card-text i {
+    color: var(--primary-red);
+    width: 1.2rem;
+    text-align: center;
+}
+
+.acara-card .card-text small {
+    color: #666;
+    line-height: 1.5;
+}
+
+.acara-card .btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.3rem;
+}
+
+.acara-card .btn-outline-primary {
+    color: var(--primary-red);
+    border-color: var(--primary-red);
+}
+
+.acara-card .btn-outline-primary:hover {
+    background-color: var(--primary-red);
+    color: var(--white);
+}
+
+.acara-card .btn-outline-danger {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+.acara-card .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: var(--white);
+}
+
+/* ============================================
+   MODAL STYLING
+============================================ */
+.modern-modal {
+    border-radius: 20px;
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    margin-top: 70px;
+}
+
+.modern-modal .modal-header {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: var(--white);
+    border-radius: 0;
+    padding: 1.25rem 1.5rem;
+    border-bottom: none;
+}
+
+.modern-modal .modal-header .modal-title {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modern-modal .modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%); /* Membuat close button putih */
+}
+
+.modern-modal .modal-body {
+    padding: 1.75rem;
+}
+
+.modern-modal .modal-footer {
+    border-top: 1px solid #e9ecef;
+    padding: 1.25rem 1.75rem;
+    background-color: #f8f9fa;
+    border-radius: 0 0 20px 20px;
+}
+
+.modern-input {
+    border-radius: 12px;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e0e0e0;
+    font-size: 0.95rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background-color: #fdfdfd;
+}
+
+.modern-input:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 0.2rem rgba(177, 13, 20, 0.15);
+    background-color: var(--white);
+}
+
+.modern-input::placeholder {
+    color: #aaa;
+}
+
+.modern-btn {
+    border-radius: 12px;
+    padding: 0.75rem 1.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.modern-btn.btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    color: var(--white);
+}
+
+.modern-btn.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.modern-btn.btn-primary {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    border: none;
+    color: var(--white);
+}
+
+.modern-btn.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(177, 13, 20, 0.3);
+}
+
+.color-picker-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.modern-color-input {
+    width: 50px;
+    height: 45px;
+    border: none;
+    border-radius: 10px;
+    padding: 0.25rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modern-color-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 8px;
+}
+
+.modern-color-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.color-label {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: -0.5rem;
+}
+
+/* ============================================
+   ALERT INFO GALLERY (di dalam modal)
+============================================ */
+.alert-info-gallery {
+    background: linear-gradient(135deg, #e7f3ff, #f0f8ff);
+    border: 1px solid #b8daff;
+    border-radius: 15px;
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.alert-info-gallery i {
+    color: #007bff;
+    font-size: 1.4rem;
+    margin-top: 0.1rem;
+}
+
+.alert-info-gallery p {
+    margin: 0;
+    color: #004085;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* ============================================
+   STYLING UNTUK PARTIAL: show (Detail Acara)
+============================================ */
+.acara-detail-content {
+    padding: 1.75rem;
+}
+.acara-detail-header {
+    margin-bottom: 1.75rem;
+}
+.acara-detail-header h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.75rem;
+    color: var(--dark-gray);
+    font-weight: 700;
+}
+.detail-badges {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.badge-status {
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 2px 6px rgba(177, 13, 20, 0.2);
+}
+.detail-item {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #eee;
+}
+.detail-item:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.detail-item label {
+    display: block;
+    font-weight: 600;
+    color: var(--dark-gray);
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+}
+.detail-item p {
+    margin: 0;
+    color: #666;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+.detail-item p a {
+    color: var(--primary-red);
+    text-decoration: none;
+    font-weight: 500;
+}
+.detail-item p a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+============================================ */
+@media (max-width: 992px) {
+    .fc .fc-daygrid-day.fc-day-today::before {
+        content: "Hari Ini";
+        position: sticky;
+        bottom: 86px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 600;
+        color: #d635dc;
+        background-color: rgb(255, 255, 255);
+        padding: 0 3px;
+        border-radius: 3px;
+    }
+    .page-header {
+        padding: 1.25rem;
+    }
+    .page-header-left h2 {
+        font-size: 1.6rem;
+    }
+    .btn-add {
+        padding: 0.75rem 1.5rem;
+        font-size: 0.9rem;
+    }
+    .calendar-card .card-body {
+        padding: 1.5rem;
+    }
+    .fc .fc-toolbar-title {
+        font-size: 1.5rem;
+    }
+    .fc .fc-button {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+    .section-header h4 {
+        font-size: 1.3rem;
+    }
+    .custom-tabs .nav-link {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9rem;
+    }
+    .acara-card .card-body {
+        padding: 1.25rem;
+    }
+    .acara-card .card-title {
+        font-size: 1.05rem;
+    }
+    .acara-card .btn {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.8rem;
+    }
+    .modern-modal .modal-body {
+        padding: 1.5rem;
+    }
+    .alert-info-gallery {
+        padding: 1rem;
+    }
+    .acara-detail-header h3 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .fc .fc-daygrid-day.fc-day-today::before {
+        content: "Hari Ini";
+        position: sticky;
+        bottom: 86px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 600;
+        color: #d635dc;
+        background-color: rgb(255, 255, 255);
+        padding: 0 3px;
+        border-radius: 3px;
+    }
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    .page-header-right {
+        width: 100%;
+    }
+    .btn-add {
+        width: 100%;
+        justify-content: center;
+    }
+    .fc .fc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    .fc .fc-toolbar-title {
+        text-align: center;
+        font-size: 1.3rem;
+    }
+    .fc .fc-button-group {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .fc .fc-button {
+        flex: 1 1 auto;
+        min-width: 70px;
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    .nav-tabs {
+        overflow-x: auto;
+        display: flex;
+        justify-content: flex-start;
+    }
+    .nav-tabs .nav-link {
+        white-space: nowrap;
+        padding: 0.6rem 1.1rem;
+        font-size: 0.85rem;
+    }
+    .acara-card .btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+        margin-left: 0.15rem;
+    }
+    .modern-btn {
+        padding: 0.65rem 1.25rem;
+        font-size: 0.9rem;
+    }
+    .acara-detail-header h3 {
+        font-size: 1.4rem;
+    }
+    .detail-badges {
+        gap: 0.5rem;
+    }
+    .badge-status {
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .fc .fc-daygrid-day.fc-day-today::before {
+        content: "Hari Ini";
+        position: sticky;
+        bottom: 86px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: 600;
+        color: #d635dc;
+        background-color: rgb(255, 255, 255);
+        padding: 0 3px;
+        border-radius: 3px;
+    }
+    .page-header {
+        padding: 1rem;
+    }
+    .page-header-left h2 {
+        font-size: 1.4rem;
+    }
+    .btn-add {
+        padding: 0.65rem 1rem;
+        font-size: 0.85rem;
+    }
+    .calendar-card .card-body {
+        padding: 1rem;
+    }
+    .fc .fc-toolbar-title {
+        font-size: 1.2rem;
+    }
+    .fc .fc-button {
+        min-width: 60px;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+    }
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .section-header h4 {
+        font-size: 1.2rem;
+    }
+    .custom-tabs .nav-link {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.8rem;
+        gap: 0.3rem;
+    }
+    .acara-card .card-body {
+        padding: 1rem;
+    }
+    .acara-card .card-title {
+        font-size: 1rem;
+    }
+    .acara-card .card-text {
+        font-size: 0.9rem;
+    }
+    .acara-card .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.7rem;
+        margin-left: 0.1rem;
+        gap: 0.2rem;
+    }
+    .acara-detail-header h3 {
+        font-size: 1.25rem;
+    }
+    .detail-item label {
+        font-size: 0.9rem;
+    }
+    .detail-item p {
+        font-size: 0.9rem;
+    }
+}
+.fc-direction-ltr .fc-list-day-text,
+.fc-direction-rtl .fc-list-day-side-text {
+    float: left;
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+}
+.fc-direction-ltr .fc-list-day-side-text,
+.fc-direction-rtl .fc-list-day-text {
+    float: right;
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+}

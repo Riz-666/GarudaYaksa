@@ -1,0 +1,115 @@
+:root {
+    --primary-red: #b10d14;
+    --white: #ffffff;
+    --dark-gray: #3d3d3d;
+    --orange: #f7931b;
+    --purple: #8d288e;
+    --blue: #0f74bc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--dark-gray);
+    overflow-x: hidden;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes navClickAnim {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .hero h1 {
+        font-size: 2.2rem;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+    }
+
+    .section-title h2 {
+        font-size: 2rem;
+    }
+    .nav-link {
+        text-align: center;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero {
+        padding: 80px 0 50px;
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+
+    section {
+        padding: 50px 0;
+    }
+
+    .btn-primary-custom,
+    .btn-outline-custom {
+        padding: 12px 30px;
+        font-size: 1rem;
+    }
+}
+
+/* Galaxy Z Fold 5 Unfolded (1812 x 2176) */
+@media (min-width: 768px) and (max-width: 912px) {
+    .hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .container {
+        max-width: 90%;
+    }
+}
+
+/* Galaxy Z Fold 5 Folded (768 x 2176) */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.4rem;
+    }
+
+    .program-card .program-icon {
+        font-size: 2.5rem;
+    }
+}

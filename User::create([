@@ -1,0 +1,10 @@
+[90m= [39m[34;4mApp\Models\User[39;24m {#6515
+    [34mnama[39m: "[32mKepsek Test[39m",
+    [34memail[39m: "[32mkepsek@test.com[39m",
+    #[33mpassword[39m: "[32m$2y$12$A679mugcZu66a2tEDf3QuePAaCCIgzQrW5P6LrMU/fuAu8e1Qva86[39m",
+    [34mrole[39m: "[32mkepsek[39m",
+    [34mupdated_at[39m: "[32m2025-10-19 09:53:46[39m",
+    [34mcreated_at[39m: "[32m2025-10-19 09:53:46[39m",
+    [34mid[39m: [35m4[39m,
+  }
+

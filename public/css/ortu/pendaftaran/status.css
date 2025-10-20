@@ -1,0 +1,559 @@
+:root {
+    --primary-red: #b10d14;
+    --white: #ffffff;
+    --dark-gray: #3d3d3d;
+    --orange: #f7931b;
+    --purple: #8d288e;
+    --blue: #0f74bc;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 2rem;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: #adb5bd;
+}
+
+.empty-state h3 {
+    color: var(--dark-gray);
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+.btn-primary-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--primary-red), var(--orange));
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(177, 13, 20, 0.3);
+    color: var(--white);
+}
+
+/* Status Card */
+.status-card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.status-card:hover {
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+    transform: translateY(-5px);
+}
+
+/* Card Header */
+.status-header {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.status-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--white);
+}
+
+.status-icon.diajukan {
+    background: linear-gradient(135deg, #ffc107, #ff9800);
+}
+
+.status-icon.diproses {
+    background: linear-gradient(135deg, var(--blue), #2196f3);
+}
+
+.status-icon.diterima {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.status-header h5 {
+    margin: 0;
+    color: var(--dark-gray);
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+.status-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.badge-no {
+    background: var(--primary-red);
+    color: var(--white);
+    padding: 0.2rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.divider {
+    color: #ccc;
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.status-badge.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.processing {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-badge.accepted {
+    background: #d4edda;
+    color: #155724;
+}
+
+/* Timeline */
+.status-timeline {
+    padding: 2rem;
+    background: var(--white);
+    position: relative;
+}
+
+.status-timeline::before {
+    content: "";
+    position: absolute;
+    left: 2.8rem;
+    top: 3rem;
+    bottom: 3rem;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #adb5bd;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.timeline-item.completed .timeline-icon {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: var(--white);
+}
+
+.timeline-item.active .timeline-icon {
+    background: linear-gradient(135deg, var(--blue), #2196f3);
+    color: var(--white);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(15, 116, 188, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(15, 116, 188, 0);
+    }
+}
+
+.timeline-content {
+    flex: 1;
+    padding-top: 0.5rem;
+}
+
+.timeline-content h6 {
+    margin: 0 0 0.3rem 0;
+    color: var(--dark-gray);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.timeline-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.timeline-item.completed .timeline-content h6 {
+    color: #28a745;
+}
+
+.timeline-item.active .timeline-content h6 {
+    color: var(--blue);
+}
+
+/* Card Body */
+.status-body {
+    padding: 2rem;
+    background: var(--white);
+    border-top: 1px solid #f0f0f0;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.info-item i {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    color: var(--white);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.info-item div {
+    flex: 1;
+}
+
+.info-item small {
+    display: block;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+}
+
+.info-item strong {
+    display: block;
+    color: var(--dark-gray);
+    font-size: 1rem;
+}
+
+/* Card Footer */
+.status-footer {
+    padding: 1.5rem 2rem;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.footer-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.footer-info i {
+    color: var(--orange);
+}
+
+.footer-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-detail,
+.btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-detail {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: var(--white);
+}
+
+.btn-detail:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(15, 116, 188, 0.3);
+    color: var(--white);
+}
+
+.btn-download {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: var(--white);
+}
+
+.btn-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .status-header {
+        padding: 1.5rem;
+    }
+
+    .status-header-left,
+    .status-header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .status-timeline {
+        padding: 1.5rem;
+    }
+
+    .status-timeline::before {
+        left: 1.8rem;
+    }
+
+    .status-body {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .status-header {
+        padding: 1rem;
+    }
+
+    .status-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+
+    .status-header h5 {
+        font-size: 1.1rem;
+    }
+
+    .status-meta {
+        font-size: 0.8rem;
+    }
+
+    .status-timeline {
+        padding: 1rem;
+    }
+
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    .status-body {
+        padding: 1rem;
+    }
+
+    .info-item {
+        padding: 0.8rem;
+    }
+
+    .status-footer {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .btn-detail,
+    .btn-download {
+        width: 100%;
+        justify-content: center;
+    }
+}
+.updated-badge {
+    position: absolute;
+    top: -10px; /* Atur jarak dari atas card */
+    right: 20px; /* Atur jarak dari kanan card */
+    background-color: #28a745; /* Warna hijau untuk diperbarui */
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px; /* Membuatnya bulat memanjang */
+    font-size: 0.8rem;
+    font-weight: bold;
+    z-index: 10; /* Agar muncul di atas konten card lainnya */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Tambahkan bayangan */
+    display: inline-flex; /* Gunakan flexbox untuk ikon dan teks */
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.status-card {
+    position: relative; /* Penting agar badge bisa diposisikan secara absolut relatif terhadap card */
+    overflow: visible; /* Pastikan badge tidak terpotong */
+}
+
+
+/* Tombol Preview Surat */
+.btn-preview {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-preview:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+/* Tombol Download Surat */
+.btn-download {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    color: white;
+}
+
+/* Tombol Edit */
+.btn-edit {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-edit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+    color: white;
+}
+
+/* Responsive untuk tombol */
+@media (max-width: 768px) {
+    .footer-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-detail,
+    .btn-preview,
+    .btn-download,
+    .btn-edit {
+        width: 100%;
+        justify-content: center;
+    }
+}

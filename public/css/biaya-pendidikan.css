@@ -1,0 +1,591 @@
+/* Biaya Pendidikan Header */
+.biaya-header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+    padding: 140px 0 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.biaya-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.biaya-header::after {
+    content: "";
+    position: absolute;
+    bottom: -30%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+}
+
+.biaya-header h1 {
+    color: var(--white);
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.biaya-header p {
+    color: var(--white);
+    font-size: 1.3rem;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 30px;
+}
+
+.header-info-cards {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 40px;
+    position: relative;
+    z-index: 2;
+}
+
+.info-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 20px 30px;
+    text-align: center;
+    color: var(--white);
+    min-width: 150px;
+}
+
+.info-card i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: var(--orange);
+}
+
+.info-card h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.info-card p {
+    font-size: 0.9rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Biaya Content Section */
+.biaya-content-section {
+    padding: 80px 0;
+    background: #f8f9fa;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 15px 40px;
+    background: var(--white);
+    border: 2px solid #e9ecef;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--dark-gray);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tab-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 116, 188, 0.2);
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: var(--white);
+    border-color: transparent;
+    box-shadow: 0 8px 25px rgba(15, 116, 188, 0.3);
+}
+
+.tab-btn i {
+    font-size: 1.2rem;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Biaya Card */
+.biaya-card {
+    background: var(--white);
+    border-radius: 25px;
+    padding: 50px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.biaya-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, var(--orange), var(--primary-red));
+}
+
+.card-header-biaya {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 3px solid #f0f0f0;
+}
+
+.program-badge-large {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.program-badge-large.badge-kb {
+    background: linear-gradient(135deg, #4361ee, #3a0ca3);
+}
+
+.program-badge-large.badge-tk-a {
+    background: linear-gradient(135deg, #06d6a0, #118ab2);
+}
+
+.program-badge-large.badge-tk-b {
+    background: linear-gradient(135deg, #ff9e00, #ff6b35);
+}
+
+.card-header-biaya h2 {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--dark-gray);
+    margin-bottom: 10px;
+}
+
+.card-header-biaya p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Biaya Items */
+.biaya-items {
+    margin-bottom: 40px;
+}
+
+.biaya-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border-left: 5px solid transparent;
+}
+
+.biaya-item:hover {
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    transform: translateX(5px);
+}
+
+.biaya-item.uang-pangkal {
+    border-left-color: #4361ee;
+}
+
+.biaya-item.SPP {
+    border-left-color: #06d6a0;
+}
+
+.biaya-item.seragam {
+    border-left-color: #ff9e00;
+}
+
+.biaya-item.buku {
+    border-left-color: #e63946;
+}
+
+.biaya-item.kegiatan {
+    border-left-color: #8b5cf6;
+}
+
+.biaya-label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.biaya-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.3rem;
+    color: var(--white);
+}
+
+.biaya-icon.uang-pangkal {
+    background: linear-gradient(135deg, #4361ee, #3a0ca3);
+}
+
+.biaya-icon.SPP {
+    background: linear-gradient(135deg, #06d6a0, #118ab2);
+}
+
+.biaya-icon.seragam {
+    background: linear-gradient(135deg, #ff9e00, #ff6b35);
+}
+
+.biaya-icon.buku {
+    background: linear-gradient(135deg, #e63946, #d62828);
+}
+
+.biaya-icon.kegiatan {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.biaya-label-text h4 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--dark-gray);
+    margin-bottom: 5px;
+}
+
+.biaya-label-text p {
+    font-size: 0.9rem;
+    color: #999;
+    margin: 0;
+}
+
+.biaya-nominal {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--dark-gray);
+}
+
+/* Total Section */
+.biaya-total {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--white);
+    box-shadow: 0 10px 30px rgba(15, 116, 188, 0.3);
+}
+
+.total-label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.total-label i {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    font-size: 1.8rem;
+}
+
+.total-label div h3 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.total-label div p {
+    font-size: 0.95rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.total-nominal {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+/* Notes Section */
+.biaya-notes {
+    margin-top: 50px;
+    padding: 40px;
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    border-radius: 15px;
+}
+
+.biaya-notes h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+    color: #856404;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.biaya-notes h4 i {
+    font-size: 1.5rem;
+}
+
+.biaya-notes ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.biaya-notes ul li {
+    padding: 12px 0;
+    color: #856404;
+    font-size: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.biaya-notes ul li i {
+    color: #ffc107;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+/* CTA Section */
+.biaya-cta-section {
+    padding: 80px 0;
+    background: var(--white);
+}
+
+.cta-card {
+    background: linear-gradient(135deg, var(--orange), var(--primary-red));
+    border-radius: 25px;
+    padding: 60px;
+    text-align: center;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-card::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.cta-card h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.cta-card p {
+    font-size: 1.2rem;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 2;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+}
+
+.cta-btn {
+    padding: 18px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cta-btn-primary {
+    background: var(--white);
+    color: var(--primary-red);
+}
+
+.cta-btn-primary:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    color: var(--primary-red);
+}
+
+.cta-btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--white);
+}
+
+.cta-btn-secondary:hover {
+    background: var(--white);
+    color: var(--primary-red);
+    transform: translateY(-5px);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .biaya-header h1 {
+        font-size: 2.2rem;
+    }
+
+    .biaya-header p {
+        font-size: 1.1rem;
+    }
+
+    .header-info-cards {
+        flex-wrap: wrap;
+    }
+
+    .biaya-card {
+        padding: 40px 30px;
+    }
+
+    .card-header-biaya h2 {
+        font-size: 1.8rem;
+    }
+
+    .total-nominal {
+        font-size: 2rem;
+    }
+
+    .cta-card h2 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .biaya-header {
+        padding: 100px 0 60px;
+    }
+
+    .biaya-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .info-card {
+        min-width: 120px;
+        padding: 15px 20px;
+    }
+
+    .tab-btn {
+        padding: 12px 25px;
+        font-size: 1rem;
+    }
+
+    .biaya-card {
+        padding: 30px 20px;
+    }
+
+    .card-header-biaya h2 {
+        font-size: 1.5rem;
+    }
+
+    .biaya-item {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .biaya-nominal {
+        font-size: 1.3rem;
+    }
+
+    .biaya-total {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .total-nominal {
+        font-size: 1.8rem;
+    }
+
+    .biaya-notes {
+        padding: 25px 20px;
+    }
+
+    .cta-card {
+        padding: 40px 25px;
+    }
+
+    .cta-card h2 {
+        font-size: 1.6rem;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .cta-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

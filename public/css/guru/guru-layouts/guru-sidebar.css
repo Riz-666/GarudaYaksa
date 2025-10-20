@@ -1,0 +1,307 @@
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(180deg, var(--primary-red) 0%, #8b0a10 100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-logo {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--white);
+}
+
+.sidebar-brand h3 {
+    color: var(--white);
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.sidebar-brand p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.75rem;
+    margin: 0;
+}
+
+.sidebar-menu {
+    padding: 1.5rem 0;
+}
+
+.menu-section {
+    margin-bottom: 1.5rem;
+}
+
+.menu-label {
+    padding: 0 1.5rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.menu-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--orange);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+}
+
+.menu-item.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--white);
+}
+
+.menu-item.active::before {
+    opacity: 1;
+}
+
+.menu-item i {
+    width: 24px;
+    font-size: 1.2rem;
+}
+
+.menu-badge {
+    margin-left: auto;
+    padding: 0.2rem 0.6rem;
+    background: var(--orange);
+    color: var(--white);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+/* Tambahkan ini di awal CSS sidebar kamu, atau sesuaikan dengan styling yang ada */
+.menu-list {
+    list-style-type: none; /* Hilangkan bullet point */
+    padding: 0; /* Hilangkan padding default */
+    margin: 0; /* Hilangkan margin default */
+}
+
+.menu-list > li {
+    /* Hilangkan margin default li */
+    margin: 0;
+}
+
+/* --- Dropdown Styling (Menggunakan UL/LI) --- */
+.dropdown-trigger {
+    position: relative;
+    cursor: pointer; /* Indicate it's clickable */
+    /* Hilangkan styling padding jika ada */
+    padding: 0;
+}
+
+/* Tambahkan ini di awal CSS sidebar kamu, atau sesuaikan dengan styling yang ada */
+.menu-list {
+    list-style-type: none; /* Hilangkan bullet point */
+    padding: 0; /* Hilangkan padding default */
+    margin: 0; /* Hilangkan margin default */
+}
+
+.menu-list > li {
+    /* Hilangkan margin default li */
+    margin: 0;
+}
+
+/* --- Dropdown Styling (Menggunakan UL/LI) --- */
+.dropdown-trigger {
+    position: relative;
+    cursor: pointer; /* Indicate it's clickable */
+    /* Hilangkan styling padding jika ada */
+    padding: 0;
+}
+
+/* Terapkan styling menu-item ke link dropdown agar hover/active bekerja */
+.dropdown-link {
+    /* Salin styling penting dari .menu-item */
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem; /* Padding dari .menu-item */
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative; /* Untuk ::before indicator */
+    width: 100%; /* Ensure link covers full item area */
+    box-sizing: border-box;
+}
+
+.dropdown-link::before {
+    /* Salin indicator dari .menu-item::before */
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--orange);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.dropdown-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+}
+
+.dropdown-trigger.active .dropdown-link {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--white);
+}
+
+.dropdown-trigger.active .dropdown-link::before {
+    opacity: 1;
+}
+
+.dropdown-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease; /* Smooth rotation */
+    font-size: 0.8rem; /* Adjust size if needed */
+}
+
+.dropdown-trigger.active .dropdown-icon {
+    transform: rotate(180deg); /* Rotate icon when open */
+}
+/* --- Dropdown Menu (Menggunakan Display + Smooth Transition) --- */
+.dropdown-menu {
+    position: static; /* Keep it inside the sidebar */
+    display: block; /* Ganti ke block agar transition berjalan */
+    opacity: 0; /* Awalnya transparan */
+    max-height: 0; /* Awalnya tinggi 0 */
+    overflow: hidden; /* Sembunyikan konten yang melebihi max-height */
+    width: 100%;
+    box-sizing: border-box;
+    background: inherit; /* Atau sesuaikan dengan warna sidebar */
+    padding: 0;
+    margin: 0;
+    list-style-type: none;
+    /* Hapus overflow: hidden dari sini, pindahkan ke dalam */
+    /* Tambahkan transition untuk opacity dan max-height */
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+}
+
+/* Saat dropdown aktif */
+.dropdown-trigger.active > .dropdown-menu {
+    opacity: 1; /* Jadikan opaque */
+    max-height: 500px; /* Atur tinggi tinggi yang cukup besar */
+    /* Tidak perlu transition di sini, gunakan di state default */
+}
+
+/* Jika dropdown TIDAK aktif, sembunyikan */
+.dropdown-trigger:not(.active) > .dropdown-menu {
+    opacity: 0;
+    max-height: 0;
+}
+
+/* Styling untuk item di dalam dropdown menu (li > a) */
+.dropdown-menu > li {
+    margin: 0; /* Hilangkan margin li */
+}
+
+.sub-menu-item {
+    /* Ambil styling dari .menu-item, tambahkan indent */
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 2.5rem; /* Indent sub-menu items */
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    font-size: 0.9rem; /* Slightly smaller font */
+}
+
+.sub-menu-item i {
+    width: 24px;
+    font-size: 1.2rem; /* Gunakan ukuran icon yang sama */
+}
+
+.sub-menu-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+}
+
+.sub-menu-item.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--white);
+}
+
+.sub-menu-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--orange);
+    opacity: 1; /* Active indicator tetap muncul */
+    transition: opacity 0.3s ease;
+}
+
+/* Styling untuk badge di sub-menu - tidak berubah */
+.sub-menu-item .menu-badge {
+    padding: 0.2rem 0.6rem;
+    background: var(--orange);
+    color: var(--white);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: auto; /* Dorong ke kanan */
+}
