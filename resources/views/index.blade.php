@@ -211,28 +211,35 @@
         </div>
     </div>
     <!-- CTA Section -->
-    <section class="cta-section" id="pendaftaran">
-        <div class="container">
-            @auth
-                @if (Auth::user()->role === 'ortu')
+
+    @auth
+        @if (Auth::user()->role === 'ortu')
+            <section class="cta-section" id="pendaftaran">
+                <div class="container">
                     <div class="cta-content">
                         <h2 id="tahun-ajaran">Formulir Pendaftaran</h2>
                         <p>Isi formulir pendaftaran untuk anak Anda.</p>
                         <a href="{{ Route('ortu.formulir.index') }}" class="btn-primary-custom">Isi Formulir</a>
                     </div>
-                @elseif (in_array(Auth::user()->role, ['kepsek', 'guru']))
-                    <!-- Tidak ada CTA untuk Kepsek/Guru -->
-                    <!-- Kamu bisa menambahkan pesan atau elemen lain di sini jika diperlukan -->
-                @endif
-            @else
+
+                </div>
+            </section>
+        @elseif (in_array(Auth::user()->role, ['kepsek', 'guru']))
+            <!-- Tidak ada CTA untuk Kepsek/Guru -->
+            <!-- Kamu bisa menambahkan pesan atau elemen lain di sini jika diperlukan -->
+        @endif
+    @else
+        <section class="cta-section" id="pendaftaran">
+            <div class="container">
                 <div class="cta-content">
                     <h2 id="tahun-ajaran">Daftar Sekarang</h2>
                     <p>Berikan kesempatan terbaik untuk masa depan anak Anda. Kuota terbatas!</p>
                     <a href="{{ Route('register') }}" class="btn-primary-custom">Daftar Online</a>
                 </div>
-            @endauth
-        </div>
-    </section>
+
+            </div>
+        </section>
+    @endauth
 
     <!-- Testimonial Section -->
     <section class="testimonial-section">

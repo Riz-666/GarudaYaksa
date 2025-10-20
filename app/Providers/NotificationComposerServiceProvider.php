@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Galeri;
+use App\Models\KalenderAcara;
 use App\Models\Pendaftaran;
 use App\Models\Testimoni;
 use App\Models\User;
@@ -15,9 +16,10 @@ class NotificationComposerServiceProvider extends ServiceProvider
 {
     public function boot()
     {
-        // --- View Composer untuk Kepsek ---
         View::composer('kepsek.kepsek-layouts.kepsek-sidebar', function ($view) {
             if (auth()->check() && auth()->user()->role === 'kepsek') {
+                $userId = auth()->id();
+
                 $pendaftaran = Pendaftaran::where('created_at', '>', Session::get('last_viewed_pendaftaran', now()->subDay()))
                     ->where('status', 'diajukan')
                     ->count();
@@ -30,9 +32,11 @@ class NotificationComposerServiceProvider extends ServiceProvider
                     ->where('status', 'menunggu')
                     ->count();
 
-                // TAMBAHAN BARU: Hitung pengguna baru
-                $pengguna = User::where('created_at', '>', Session::get('last_viewed_pengguna', now()->subDay()))
-                    ->count();
+                // UBAH BAGIAN INI: Pakai Cache
+                $cacheKey = 'last_viewed_pengguna_' . $userId;
+                $lastViewedPengguna = \Cache::get($cacheKey, now()->subDay());
+
+                $pengguna = User::where('role', 'ortu')->where('created_at', '>', $lastViewedPengguna)->count();
 
                 $view->with(compact('pendaftaran', 'testimoni', 'gallery', 'pengguna'));
             } else {
@@ -75,16 +79,26 @@ class NotificationComposerServiceProvider extends ServiceProvider
         // --- View Composer untuk Ortu ---
         View::composer('ortu.ortu-layouts.ortu-sidebar', function ($view) {
             if (auth()->check() && auth()->user()->role === 'ortu') {
+                // Notifikasi Pendaftaran
                 $lastViewedStatusOrtu = Session::get('last_viewed_status_ortu', now()->subDay());
-
                 $jumlahNotifikasi = Pendaftaran::where('user_id', auth()->id())
                     ->whereIn('status', ['diproses', 'diterima', 'ditolak'])
                     ->where('updated_at', '>', $lastViewedStatusOrtu)
                     ->count();
 
-                $view->with('jumlahNotifikasiSidebar', $jumlahNotifikasi);
+                // TAMBAHAN BARU: Notifikasi Kalender Acara
+                $lastViewedKalenderOrtu = Session::get('last_viewed_kalender_ortu', now()->subDay());
+                $jumlahNotifikasiKalender = KalenderAcara::where('created_at', '>', $lastViewedKalenderOrtu)->count();
+
+                $view->with([
+                    'jumlahNotifikasiSidebar' => $jumlahNotifikasi,
+                    'jumlahNotifikasiKalender' => $jumlahNotifikasiKalender,
+                ]);
             } else {
-                $view->with('jumlahNotifikasiSidebar', 0);
+                $view->with([
+                    'jumlahNotifikasiSidebar' => 0,
+                    'jumlahNotifikasiKalender' => 0,
+                ]);
             }
         });
     }

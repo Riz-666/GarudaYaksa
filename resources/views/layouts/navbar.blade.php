@@ -20,8 +20,8 @@
                     </a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ Route('profile') }}">Profil Sekolah</a></li>
-                        <li><a class="dropdown-item" href="{{ Route('profile') }}#fasilitas">Fasilitas</a></li>
                         <li><a class="dropdown-item" href="{{ Route('profile') }}#pengajar">Guru & Staff</a></li>
+                        <li><a class="dropdown-item" href="{{ Route('profile') }}#fasilitas">Fasilitas</a></li>
                     </ul>
                 </li>
                 <li class="nav-item dropdown">
@@ -53,7 +53,7 @@
                     </ul>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#kontak">Kontak</a>
+                    <a class="nav-link" href="{{ Route('profile') }}#maps">Kontak</a>
                 </li>
                 @auth
                     <!-- User Dropdown -->

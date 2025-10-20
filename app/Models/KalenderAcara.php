@@ -12,7 +12,7 @@ class KalenderAcara extends Model
     use HasFactory, SoftDeletes;
 
     protected $table = 'kalender_acara';
-
+ 
     protected $fillable = [
         'user_id',
         'judul_acara',
@@ -32,7 +32,7 @@ class KalenderAcara extends Model
      * Accessor untuk format tanggal mulai yang lebih readable
      */
 
-    
+
     public function getTanggalMulaiFormattedAttribute()
     {
         return Carbon::parse($this->tanggal_mulai)->translatedFormat('d F Y, H:i');

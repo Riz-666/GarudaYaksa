@@ -83,7 +83,8 @@
                         <h3>Misi</h3>
                         <ul>
                             <li>Menerapkan Pilar-Pilar karakter dalam setiap kegiatan pembelajaran</li>
-                            <li>Memberikan Pelajaran Kreatif, Aktif dan mandiri yang sesuai prinsip-prinsip pembelajaran anak usia dini</li>
+                            <li>Memberikan Pelajaran Kreatif, Aktif dan mandiri yang sesuai prinsip-prinsip pembelajaran
+                                anak usia dini</li>
                             <li>Mendidik anak Secara Optimal sesuai dengan kemampuan yang dimiliki</li>
                             <li>Memberikan pembiasaan hidup mandiri dari setiap proses pembelajaran</li>
                             <li>Memberikan banyak kegiatan dan pengalaman bermakna kepada peserta didik</li>
@@ -213,7 +214,7 @@
     </section>
 
     <!-- Map Section -->
-    <section class="map-section">
+    <section class="map-section" id="maps">
         <div class="container">
             <div class="section-title">
                 <h2>Lokasi Kami</h2>
@@ -233,7 +234,9 @@
                             <i class="fas fa-map-marker-alt"></i>
                             <div>
                                 <strong>Alamat</strong>
-                                <p>{{ $siteSetting->alamat ?? '-' }}</p>
+                                <a href="{{ $siteSetting->peta_embed }}" target="_blank" rel="noopener noreferrer">
+                                    {{ $siteSetting->alamat }}
+                                </a>
                             </div>
                         </div>
 
@@ -252,7 +255,25 @@
                                 <i class="fab fa-whatsapp"></i>
                                 <div>
                                     <strong>WhatsApp</strong>
-                                    <p>{{ $siteSetting->whatsapp }}</p>
+                                    @php
+                                        // Bersihkan nomor: hapus semua non-digit
+                                        $cleanNumber = preg_replace('/\D/', '', $siteSetting->whatsapp);
+                                        // Jika nomor mulai dengan '0', ganti jadi '62'
+                                        if (substr($cleanNumber, 0, 1) === '0') {
+                                            $cleanNumber = '62' . substr($cleanNumber, 1);
+                                        }
+                                        // Jika sudah pakai +62, hapus tanda +
+                                        if (
+                                            substr($cleanNumber, 0, 3) === '62' ||
+                                            substr($cleanNumber, 0, 2) === '62'
+                                        ) {
+                                            // pastikan tidak double 62
+                                        }
+                                    @endphp
+                                    <a href="https://wa.me/{{ $cleanNumber }}" target="_blank"
+                                        rel="noopener noreferrer">
+                                        {{ $siteSetting->whatsapp }}
+                                    </a>
                                 </div>
                             </div>
                         @endif
@@ -262,7 +283,7 @@
                                 <i class="fas fa-envelope"></i>
                                 <div>
                                     <strong>Email</strong>
-                                    <p>{{ $siteSetting->email }}</p>
+                                    <a href="mailto:{{ $siteSetting->email }}">{{ $siteSetting->email }}</a>
                                 </div>
                             </div>
                         @endif
@@ -322,80 +343,82 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         // Initialize Map
-const latitude = {{ $siteSetting->latitude ?? -6.2088 }};
-const longitude = {{ $siteSetting->longitude ?? 106.8456 }};
+        const latitude = {{ $siteSetting->latitude ?? -6.2088 }};
+        const longitude = {{ $siteSetting->longitude ?? 106.8456 }};
 
-// ✅ Initialize dengan zoom normal dulu (agar tiles loaded dengan benar)
-const map = L.map('map').setView([latitude, longitude], 15);
+        // ✅ Initialize dengan zoom normal dulu (agar tiles loaded dengan benar)
+        const map = L.map('map').setView([latitude, longitude], 15);
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 19,
-}).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19,
+        }).addTo(map);
 
-// Custom marker icon
-const customIcon = L.divIcon({
-    html: '<i class="fas fa-map-marker-alt fa-3x" style="color: #B10D14;"></i>',
-    iconSize: [40, 40],
-    className: 'custom-marker'
-});
+        // Custom marker icon
+        const customIcon = L.divIcon({
+            html: '<i class="fas fa-map-marker-alt fa-3x" style="color: #B10D14;"></i>',
+            iconSize: [40, 40],
+            className: 'custom-marker'
+        });
 
-// Add marker
-const marker = L.marker([latitude, longitude], {
-    icon: customIcon
-}).addTo(map);
+        // Add marker
+        const marker = L.marker([latitude, longitude], {
+            icon: customIcon
+        }).addTo(map);
 
-// Popup untuk detail
-const popupContent = `
+        // Popup untuk detail
+        const popupContent = `
     <div style="text-align: center; padding: 10px;">
         <strong>{{ $siteSetting->nama_sekolah }}</strong><br>
         <span style="font-size: 0.9rem;">{{ $siteSetting->alamat }}</span><br>
-        <a href="https://www.google.com/maps/search/?api=1&query={{ $siteSetting->nama_sekolah }}@{{ $siteSetting->latitude }},{{ $siteSetting->longitude }}" target="_blank" style="color: #B10D14; text-decoration: underline; font-size: 0.9rem;">Kunjungi Peta</a>
+        <a href="https://www.google.com/maps/search/?api=1&query={{ $siteSetting->nama_sekolah }}@{{ $siteSetting - > latitude }},{{ $siteSetting->longitude }}" target="_blank" style="color: #B10D14; text-decoration: underline; font-size: 0.9rem;">Kunjungi Peta</a>
     </div>
 `;
 
-marker.bindPopup(popupContent);
+        marker.bindPopup(popupContent);
 
-// Variable untuk track apakah animasi sudah dijalankan
-let mapAnimated = false;
+        // Variable untuk track apakah animasi sudah dijalankan
+        let mapAnimated = false;
 
-// Zoom otomatis dan buka popup saat section peta muncul di viewport
-const mapSection = document.querySelector('.map-section');
+        // Zoom otomatis dan buka popup saat section peta muncul di viewport
+        const mapSection = document.querySelector('.map-section');
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting && !mapAnimated) {
-            mapAnimated = true; // Tandai sudah animasi (hanya sekali)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !mapAnimated) {
+                    mapAnimated = true; // Tandai sudah animasi (hanya sekali)
 
-            console.log("Map section is visible, starting zoom animation");
+                    console.log("Map section is visible, starting zoom animation");
 
-            // ✅ Set zoom ke level rendah dulu (tanpa animasi)
-            map.setView([latitude, longitude], 8, { animate: false });
+                    // ✅ Set zoom ke level rendah dulu (tanpa animasi)
+                    map.setView([latitude, longitude], 8, {
+                        animate: false
+                    });
 
-            // ✅ Tunggu sebentar agar tiles loaded, baru zoom in dengan animasi
-            setTimeout(() => {
-                map.flyTo([latitude, longitude], 18, {
-                    duration: 2, // Durasi 2 detik
-                    easeLinearity: 0.25 // Smooth easing
-                });
+                    // ✅ Tunggu sebentar agar tiles loaded, baru zoom in dengan animasi
+                    setTimeout(() => {
+                        map.flyTo([latitude, longitude], 18, {
+                            duration: 2, // Durasi 2 detik
+                            easeLinearity: 0.25 // Smooth easing
+                        });
 
-                // Buka popup setelah animasi zoom selesai
-                setTimeout(() => {
-                    marker.openPopup();
-                }, 2100); // 2s animasi + 100ms buffer
-            }, 300); // Delay 300ms untuk load tiles
+                        // Buka popup setelah animasi zoom selesai
+                        setTimeout(() => {
+                            marker.openPopup();
+                        }, 2100); // 2s animasi + 100ms buffer
+                    }, 300); // Delay 300ms untuk load tiles
+                }
+            });
+        }, {
+            threshold: 0.3, // Aktifkan saat 30% dari section terlihat
+        });
+
+        if (mapSection) {
+            observer.observe(mapSection);
+            console.log("Intersection Observer started for map section.");
+        } else {
+            console.warn("Map section element was not found, observer not started.");
         }
-    });
-}, {
-    threshold: 0.3, // Aktifkan saat 30% dari section terlihat
-});
-
-if (mapSection) {
-    observer.observe(mapSection);
-    console.log("Intersection Observer started for map section.");
-} else {
-    console.warn("Map section element was not found, observer not started.");
-}
 
         // Smooth scroll animations untuk elemen lain
         const elementObserver = new IntersectionObserver((entries) => {

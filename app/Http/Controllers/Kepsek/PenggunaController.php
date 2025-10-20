@@ -14,8 +14,10 @@ class PenggunaController extends Controller
 {
     public function index()
     {
-        // TAMBAHAN BARU: Tandai notifikasi pengguna sebagai sudah dibaca
-        Session::put('last_viewed_pengguna', now());
+        // UBAH BAGIAN INI: Simpan ke Cache
+        $userId = auth()->id();
+        $cacheKey = 'last_viewed_pengguna_' . $userId;
+        \Cache::put($cacheKey, now(), now()->addYear());
 
         // Ambil semua user
         $users = User::orderByRaw('COALESCE(updated_at, created_at) DESC')->get();
@@ -27,40 +29,41 @@ class PenggunaController extends Controller
         $totalUsers = $users->count();
 
         // Kirim data ke view
-        return view('kepsek.pengguna.pengguna', compact(
-            'users',
-            'totalKepsek',
-            'totalGuru',
-            'totalOrtu',
-            'totalUsers'
-        ));
+        return view('kepsek.pengguna.pengguna', compact('users', 'totalKepsek', 'totalGuru', 'totalOrtu', 'totalUsers'));
     }
 
     public function store(Request $request)
     {
         // Validasi input
-        $validator = Validator::make($request->all(), [
-            'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'role' => 'required|in:kepsek,guru,ortu',
-            'password' => 'required|string|min:8|confirmed',
-            'nik' => 'nullable|string|max:16',
-            'no_hp' => 'nullable|string|max:15',
-            'alamat' => 'nullable|string',
-        ], [
-            'nama.required' => 'Nama wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah terdaftar.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-        ]);
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'nama' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email',
+                'role' => 'required|in:kepsek,guru,ortu',
+                'password' => 'required|string|min:8|confirmed',
+                'nik' => 'nullable|string|max:16',
+                'no_hp' => 'nullable|string|max:15',
+                'alamat' => 'nullable|string',
+            ],
+            [
+                'nama.required' => 'Nama wajib diisi.',
+                'email.required' => 'Email wajib diisi.',
+                'email.email' => 'Format email tidak valid.',
+                'email.unique' => 'Email sudah terdaftar.',
+                'password.required' => 'Password wajib diisi.',
+                'password.min' => 'Password minimal 8 karakter.',
+                'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            ],
+        );
 
         if ($validator->fails()) {
-            return response()->json([
-                'errors' => $validator->errors()
-            ], 422);
+            return response()->json(
+                [
+                    'errors' => $validator->errors(),
+                ],
+                422,
+            );
         }
 
         // Buat user baru
@@ -74,10 +77,13 @@ class PenggunaController extends Controller
             'alamat' => $request->alamat,
         ]);
 
-        return response()->json([
-            'message' => 'Pengguna berhasil ditambahkan.',
-            'user' => $user
-        ], 201);
+        return response()->json(
+            [
+                'message' => 'Pengguna berhasil ditambahkan.',
+                'user' => $user,
+            ],
+            201,
+        );
     }
 
     public function show($id)
@@ -99,27 +105,34 @@ class PenggunaController extends Controller
         $user = User::findOrFail($id);
 
         // Validasi input
-        $validator = Validator::make($request->all(), [
-            'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'role' => 'required|in:kepsek,guru,ortu',
-            'password' => 'nullable|string|min:8|confirmed',
-            'nik' => 'nullable|string|max:16',
-            'no_hp' => 'nullable|string|max:15',
-            'alamat' => 'nullable|string',
-        ], [
-            'nama.required' => 'Nama wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah terdaftar.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-        ]);
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'nama' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email,' . $user->id,
+                'role' => 'required|in:kepsek,guru,ortu',
+                'password' => 'nullable|string|min:8|confirmed',
+                'nik' => 'nullable|string|max:16',
+                'no_hp' => 'nullable|string|max:15',
+                'alamat' => 'nullable|string',
+            ],
+            [
+                'nama.required' => 'Nama wajib diisi.',
+                'email.required' => 'Email wajib diisi.',
+                'email.email' => 'Format email tidak valid.',
+                'email.unique' => 'Email sudah terdaftar.',
+                'password.min' => 'Password minimal 8 karakter.',
+                'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            ],
+        );
 
         if ($validator->fails()) {
-            return response()->json([
-                'errors' => $validator->errors()
-            ], 422);
+            return response()->json(
+                [
+                    'errors' => $validator->errors(),
+                ],
+                422,
+            );
         }
 
         // Siapkan data untuk diupdate
@@ -132,10 +145,13 @@ class PenggunaController extends Controller
 
         $user->update($data);
 
-        return response()->json([
-            'message' => 'Data pengguna berhasil diperbarui.',
-            'user' => $user
-        ], 200);
+        return response()->json(
+            [
+                'message' => 'Data pengguna berhasil diperbarui.',
+                'user' => $user,
+            ],
+            200,
+        );
     }
 
     public function destroy($id)
@@ -144,16 +160,22 @@ class PenggunaController extends Controller
 
         // Cegah user menghapus dirinya sendiri
         if (Auth::id() == $user->id) {
-            return response()->json([
-                'message' => 'Anda tidak dapat menghapus akun Anda sendiri.'
-            ], 403);
+            return response()->json(
+                [
+                    'message' => 'Anda tidak dapat menghapus akun Anda sendiri.',
+                ],
+                403,
+            );
         }
 
         // Soft delete
         $user->delete();
 
-        return response()->json([
-            'message' => 'Pengguna berhasil dihapus dan dipindahkan ke tempat sampah.'
-        ], 200);
+        return response()->json(
+            [
+                'message' => 'Pengguna berhasil dihapus dan dipindahkan ke tempat sampah.',
+            ],
+            200,
+        );
     }
 }

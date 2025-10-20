@@ -248,52 +248,76 @@
     </section>
 
     <!-- CTA Section -->
-<section class="biaya-cta-section">
-    <div class="container">
-        <div class="cta-card">
-            <h2>Siap Mendaftar?</h2>
-            <p>Daftarkan putra-putri Anda sekarang dan dapatkan pendidikan terbaik!</p>
-            <div class="cta-buttons">
-                @auth
-                    @if (Auth::user()->role === 'ortu')
-                        <!-- Tombol untuk Ortu -->
-                        <a href="{{ route('ortu.formulir.index') }}" class="cta-btn cta-btn-primary">
+    @auth
+        @if (Auth::user()->role === 'ortu')
+            <section class="biaya-cta-section">
+                <div class="container">
+                    <div class="cta-card">
+                        <h2>Siap Mendaftar?</h2>
+                        <p>Daftarkan putra-putri Anda sekarang dan dapatkan pendidikan terbaik!</p>
+                        <div class="cta-buttons">
+                            <!-- Tombol untuk Ortu -->
+                            <a href="{{ route('ortu.formulir.index') }}" class="cta-btn cta-btn-primary">
+                                <i class="fas fa-edit"></i>
+                                Isi Formulir
+                            </a>
+                            @php
+                                // Bersihkan nomor: hapus semua non-digit
+                                $cleanNumber = preg_replace('/\D/', '', $siteSetting->whatsapp);
+                                // Jika nomor mulai dengan '0', ganti jadi '62'
+                                if (substr($cleanNumber, 0, 1) === '0') {
+                                    $cleanNumber = '62' . substr($cleanNumber, 1);
+                                }
+                                // Jika sudah pakai +62, hapus tanda +
+                                if (substr($cleanNumber, 0, 3) === '62' || substr($cleanNumber, 0, 2) === '62') {
+                                    // pastikan tidak double 62
+                                }
+                            @endphp
+                            <a href="https://wa.me/{{ $cleanNumber }}" target="_blank" class="cta-btn cta-btn-secondary">
+                                <i class="fab fa-whatsapp"></i>
+                                Hubungi Kami
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @elseif (in_array(Auth::user()->role, ['kepsek', 'guru']))
+            <!-- Tidak ada tombol untuk Kepsek/Guru -->
+            <!-- Kamu bisa menambahkan pesan atau elemen lain di sini jika diperlukan -->
+        @endif
+    @else
+        <section class="biaya-cta-section">
+            <div class="container">
+                <div class="cta-card">
+                    <h2>Siap Mendaftar?</h2>
+                    <p>Daftarkan putra-putri Anda sekarang dan dapatkan pendidikan terbaik!</p>
+                    <div class="cta-buttons">
+                        <!-- Tombol untuk Guest -->
+                        <a href="{{ route('login') }}" class="cta-btn cta-btn-primary">
                             <i class="fas fa-edit"></i>
-                            Isi Formulir
+                            Daftar Sekarang
                         </a>
-                    @elseif (in_array(Auth::user()->role, ['kepsek', 'guru']))
-                        <!-- Tidak ada tombol untuk Kepsek/Guru -->
-                        <!-- Kamu bisa menambahkan pesan atau elemen lain di sini jika diperlukan -->
-                    @endif
-                @else
-                    <!-- Tombol untuk Guest -->
-                    <a href="{{ route('login') }}" class="cta-btn cta-btn-primary">
-                        <i class="fas fa-edit"></i>
-                        Daftar Sekarang
-                    </a>
-                @endauth
-
-                @php
-                    // Bersihkan nomor: hapus semua non-digit
-                    $cleanNumber = preg_replace('/\D/', '', $siteSetting->whatsapp);
-                    // Jika nomor mulai dengan '0', ganti jadi '62'
-                    if (substr($cleanNumber, 0, 1) === '0') {
-                        $cleanNumber = '62' . substr($cleanNumber, 1);
-                    }
-                    // Jika sudah pakai +62, hapus tanda +
-                    if (substr($cleanNumber, 0, 3) === '62' || substr($cleanNumber, 0, 2) === '62') {
-                        // pastikan tidak double 62
-                    }
-                @endphp
-                <a href="https://wa.me/{{ $cleanNumber }}" target="_blank"
-                    class="cta-btn cta-btn-secondary">
-                    <i class="fab fa-whatsapp"></i>
-                    Hubungi Kami
-                </a>
+                        @php
+                            // Bersihkan nomor: hapus semua non-digit
+                            $cleanNumber = preg_replace('/\D/', '', $siteSetting->whatsapp);
+                            // Jika nomor mulai dengan '0', ganti jadi '62'
+                            if (substr($cleanNumber, 0, 1) === '0') {
+                                $cleanNumber = '62' . substr($cleanNumber, 1);
+                            }
+                            // Jika sudah pakai +62, hapus tanda +
+                            if (substr($cleanNumber, 0, 3) === '62' || substr($cleanNumber, 0, 2) === '62') {
+                                // pastikan tidak double 62
+                            }
+                        @endphp
+                        <a href="https://wa.me/{{ $cleanNumber }}" target="_blank" class="cta-btn cta-btn-secondary">
+                            <i class="fab fa-whatsapp"></i>
+                            Hubungi Kami
+                        </a>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-</section>
+        </section>
+    @endauth
 @endsection
 
 @section('scripts')

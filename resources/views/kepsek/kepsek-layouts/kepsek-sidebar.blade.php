@@ -140,25 +140,27 @@
     // Function to mark notifications as read
     function markAsRead(type) {
         fetch("{{ route('kepsek.notifications.mark-as-read') }}", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ type: type })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Remove badge immediately
-                const menuItem = event.currentTarget;
-                const badge = menuItem.querySelector('.menu-badge');
-                if (badge) {
-                    badge.remove();
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    type: type
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove badge immediately
+                    const menuItem = event.currentTarget;
+                    const badge = menuItem.querySelector('.menu-badge');
+                    if (badge) {
+                        badge.remove();
+                    }
                 }
-            }
-        })
-        .catch(error => console.error('Error:', error));
+            })
+            .catch(error => console.error('Error:', error));
     }
 
     // Sidebar Toggle

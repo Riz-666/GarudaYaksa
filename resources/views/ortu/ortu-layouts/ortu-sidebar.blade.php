@@ -318,9 +318,13 @@
                 @endif
             </a>
             <a href="{{ Route('ortu.kalender-acara.index') }}"
-                class="menu-item {{ request()->routeIs('ortu.kalender-acara.index') ? 'active' : '' }}">
+                class="menu-item {{ request()->routeIs('ortu.kalender-acara.index') ? 'active' : '' }}"
+                onclick="markAsReadKalender()">
                 <i class="fas fa-calendar-days"></i>
                 <span>Kalender Acara</span>
+                @if ($jumlahNotifikasiKalender > 0)
+                    <span class="menu-badge" id="notification-badge-kalender">{{ $jumlahNotifikasiKalender }}</span>
+                @endif
             </a>
         </div>
 
@@ -584,13 +588,12 @@
         </div>
     </div>
 </div>
-    <script>
-        // Simpan URL rute yang dibutuhkan oleh JS eksternal ke dalam window object
-        window.ortuRoutes = {
-            markAsReadUrl: "{{ route('ortu.notifications.mark-as-read') }}"
-        };
-    </script>
+<script>
+    // Simpan URL rute yang dibutuhkan oleh JS eksternal ke dalam window object
+    window.ortuRoutes = {
+        markAsReadUrl: "{{ route('ortu.notifications.mark-as-read') }}"
+    };
+</script>
 
-    <!-- Load the external JS file -->
-    <script src="{{ asset('js/ortu/layouts/sidebar.js') }}"></script>
-
+<!-- Load the external JS file -->
+<script src="{{ asset('js/ortu/layouts/sidebar.js') }}"></script>

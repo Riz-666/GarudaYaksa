@@ -35,6 +35,8 @@ class NotificationController extends Controller
                     'user_id' => Auth::id(),
                     'timestamp' => now(),
                 ]);
+            }elseif ($type === 'kalender') { // TAMBAHAN BARU
+                Session::put('last_viewed_kalender_ortu', now());
             }
 
             return response()->json(['success' => true]);

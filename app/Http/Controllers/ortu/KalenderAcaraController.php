@@ -4,14 +4,18 @@ namespace App\Http\Controllers\ortu;
 
 use App\Http\Controllers\Controller;
 use App\Models\KalenderAcara;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Session;
 
 class KalenderAcaraController extends Controller
 {
     public function index(Request $request)
     {
+        // TAMBAHAN BARU: Tandai notifikasi kalender sebagai sudah dibaca
+        Session::put('last_viewed_kalender_ortu', now());
+
         $search = $request->get('search');
         $filterStart = $request->get('start_date');
         $filterEnd = $request->get('end_date');
@@ -58,7 +62,7 @@ class KalenderAcaraController extends Controller
                 'end' => $end,
                 'search' => $search,
                 'filter_start' => $filterStart,
-                'filter_end' => $filterEnd
+                'filter_end' => $filterEnd,
             ]);
 
             $startYear = Carbon::parse($start)->year;
@@ -121,7 +125,7 @@ class KalenderAcaraController extends Controller
         } catch (\Exception $e) {
             Log::error('Error di getEvents (Ortu)', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
             return response()->json(['error' => 'Gagal memuat acara: ' . $e->getMessage()], 500);
         }

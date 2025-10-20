@@ -20,7 +20,7 @@ class NotificationController extends Controller
             'pendaftaran' => $this->getUnreadPendaftaranCount(),
             'testimoni' => $this->getUnreadTestimoniCount(),
             'gallery' => $this->getUnreadGalleryCount(),
-            'pengguna' => $this->getUnreadPenggunaCount() // TAMBAHAN BARU
+            'pengguna' => $this->getUnreadPenggunaCount(), // TAMBAHAN BARU
         ];
 
         \Log::info('Notifikasi dihitung: ', $notifications);
@@ -31,9 +31,7 @@ class NotificationController extends Controller
     private function getUnreadPendaftaranCount()
     {
         $lastViewed = Session::get('last_viewed_pendaftaran', now()->subDay());
-        $count = Pendaftaran::where('created_at', '>', $lastViewed)
-            ->where('status', 'diajukan')
-            ->count();
+        $count = Pendaftaran::where('created_at', '>', $lastViewed)->where('status', 'diajukan')->count();
 
         return $count;
     }
@@ -41,9 +39,7 @@ class NotificationController extends Controller
     private function getUnreadTestimoniCount()
     {
         $lastViewed = Session::get('last_viewed_testimoni', now()->subDay());
-        $count = Testimoni::where('created_at', '>', $lastViewed)
-            ->whereNull('approved_at')
-            ->count();
+        $count = Testimoni::where('created_at', '>', $lastViewed)->whereNull('approved_at')->count();
 
         return $count;
     }
@@ -51,19 +47,18 @@ class NotificationController extends Controller
     private function getUnreadGalleryCount()
     {
         $lastViewed = Session::get('last_viewed_gallery', now()->subDay());
-        $count = Galeri::where('created_at', '>', $lastViewed)
-            ->where('status', 'menunggu')
-            ->count();
+        $count = Galeri::where('created_at', '>', $lastViewed)->where('status', 'menunggu')->count();
 
         return $count;
     }
 
-    // TAMBAHAN BARU
     private function getUnreadPenggunaCount()
     {
-        $lastViewed = Session::get('last_viewed_pengguna', now()->subDay());
-        $count = User::where('created_at', '>', $lastViewed)
-            ->count();
+        $userId = auth()->id();
+        $cacheKey = 'last_viewed_pengguna_' . $userId;
+        $lastViewed = \Cache::get($cacheKey, now()->subDay());
+
+        $count = User::where('role', 'ortu')->where('created_at', '>', $lastViewed)->count();
 
         return $count;
     }
@@ -82,8 +77,10 @@ class NotificationController extends Controller
             case 'gallery':
                 Session::put('last_viewed_gallery', now());
                 break;
-            case 'pengguna': // TAMBAHAN BARU
-                Session::put('last_viewed_pengguna', now());
+            case 'pengguna': // UBAH BAGIAN INI
+                $userId = auth()->id();
+                $cacheKey = 'last_viewed_pengguna_' . $userId;
+                \Cache::put($cacheKey, now(), now()->addYear()); // Simpan 1 tahun
                 break;
         }
 

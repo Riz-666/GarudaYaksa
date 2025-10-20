@@ -127,20 +127,27 @@
 <!-- Recent Activity -->
 <div class="content-card">
     <div class="content-card-header">
-        <h5><i class="fas fa-clock text-warning"></i> Aktivitas Terakhir (Galeri)</h5>
+        <h5><i class="fas fa-clock text-warning"></i> Aktivitas Terakhir</h5>
     </div>
     <div class="list-group list-group-flush">
         @forelse($formattedActivities as $activity)
         <div class="list-group-item d-flex justify-content-between align-items-start">
-            <div class="ms-2 me-auto">
-                <div class="fw-bold">{{ $activity['title'] }}</div>
-                <small class="text-muted">{{ $activity['description'] }}</small>
+            <div class="d-flex align-items-start">
+                <div class="me-3">
+                    <span class="badge bg-{{ $activity['color'] ?? 'secondary' }} rounded-circle p-2">
+                        <i class="fas {{ $activity['icon'] ?? 'fa-info-circle' }}"></i>
+                    </span>
+                </div>
+                <div class="ms-2 me-auto">
+                    <div class="fw-bold">{{ $activity['title'] }}</div>
+                    <small class="text-muted">{{ $activity['description'] }}</small>
+                </div>
             </div>
-            <small class="text-muted">{{ $activity['timestamp'] }}</small>
+            <small class="text-muted">{{ $activity['timestamp_human'] }}</small>
         </div>
         @empty
         <div class="list-group-item text-center text-muted">
-            Tidak ada aktivitas galeri terbaru.
+            Tidak ada aktivitas terbaru.
         </div>
         @endforelse
     </div>

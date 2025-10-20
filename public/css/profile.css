@@ -848,12 +848,18 @@
     color: var(--white);
 }
 
-.contact-item p {
+.contact-item a {
     color: rgba(255, 255, 255, 0.9);
     line-height: 1.6;
     margin: 0;
+    text-decoration: none;
 }
-
+.contact-item a:hover {
+    color: var(--orange);
+    line-height: 1.6;
+    margin: 0;
+    text-decoration: none;
+}
 .social-links {
     display: flex;
     gap: 15px;
