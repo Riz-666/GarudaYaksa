@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\GuruStaff;
+use App\Models\User;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -87,6 +91,28 @@ class StaffController extends Controller
         }
 
         GuruStaff::create($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Data Staff Baru 👥',
+                    Auth::user()->nama . " menambahkan data: {$request->nama} ({$request->jabatan})",
+                    [
+                        'type' => 'staff_created',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (staff created): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data guru/staff berhasil ditambahkan!'
@@ -141,6 +167,28 @@ class StaffController extends Controller
         }
 
         $guruStaff->update($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Data Staff Diupdate 👥',
+                    Auth::user()->nama . " mengupdate data: {$request->nama}",
+                    [
+                        'type' => 'staff_updated',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (staff updated): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data guru/staff berhasil diperbarui!'
@@ -149,6 +197,9 @@ class StaffController extends Controller
 
     public function destroy(GuruStaff $guruStaff)
     {
+        // Simpan nama sebelum dihapus
+        $namaStaff = $guruStaff->nama;
+
         if ($guruStaff->foto) {
             $sourcePath = $guruStaff->foto;
             $filename = basename($sourcePath);
@@ -165,6 +216,29 @@ class StaffController extends Controller
         }
 
         $guruStaff->delete();
+
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Data Staff Dihapus 🗑️',
+                    Auth::user()->nama . " menghapus data: {$namaStaff}",
+                    [
+                        'type' => 'staff_deleted',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (staff deleted): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data guru/staff berhasil dihapus!'

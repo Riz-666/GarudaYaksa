@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\KalenderAcaraCreatedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Services\FcmService;
 use Illuminate\Support\Facades\Log;
 
 class KalenderAcaraController extends Controller
@@ -75,6 +76,51 @@ class KalenderAcaraController extends Controller
                 Log::error('Notifikasi gagal dikirim', ['error' => $e->getMessage()]);
             }
 
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE GURU DAN ORTU
+            try {
+                $fcmService = new FcmService();
+
+                // Kirim ke GURU
+                $gurus = User::where('role', 'guru')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($gurus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $gurus,
+                        'Acara Baru Ditambahkan 📅',
+                        "Acara baru dari Kepsek: {$acara->judul_acara}",
+                        [
+                            'type' => 'kalender_acara_created',
+                            'acara_id' => (string) $acara->id,
+                            'source' => 'web_kepsek',
+                        ]
+                    );
+                }
+
+                // Kirim ke ORTU
+                $ortus = User::where('role', 'ortu')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($ortus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $ortus,
+                        'Acara Baru 📅',
+                        "Ada acara baru: {$acara->judul_acara}",
+                        [
+                            'type' => 'kalender_acara_created',
+                            'acara_id' => (string) $acara->id,
+                            'source' => 'web_kepsek',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (create acara): ' . $e->getMessage());
+            }
+
             Log::info('Acara berhasil dibuat', ['acara_id' => $acara->id]);
 
             return response()->json(['message' => 'Acara berhasil ditambahkan.'], 200);
@@ -121,6 +167,51 @@ class KalenderAcaraController extends Controller
             $kalender_acara->save();
 
             Log::info('Acara berhasil diupdate', ['acara_id' => $kalender_acara->id]);
+
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE GURU DAN ORTU
+            try {
+                $fcmService = new FcmService();
+
+                // Kirim ke GURU
+                $gurus = User::where('role', 'guru')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($gurus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $gurus,
+                        'Acara Diupdate 📅',
+                        "Acara '{$kalender_acara->judul_acara}' telah diperbarui",
+                        [
+                            'type' => 'kalender_acara_updated',
+                            'acara_id' => (string) $kalender_acara->id,
+                            'source' => 'web_kepsek',
+                        ]
+                    );
+                }
+
+                // Kirim ke ORTU
+                $ortus = User::where('role', 'ortu')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($ortus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $ortus,
+                        'Acara Diperbarui 📅',
+                        "Acara '{$kalender_acara->judul_acara}' telah diperbarui",
+                        [
+                            'type' => 'kalender_acara_updated',
+                            'acara_id' => (string) $kalender_acara->id,
+                            'source' => 'web_kepsek',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (update acara): ' . $e->getMessage());
+            }
 
             return response()->json(['message' => 'Acara berhasil diperbarui.'], 200);
         } catch (\Illuminate\Validation\ValidationException $e) {

@@ -764,17 +764,37 @@
     <div class="row ttd-class">
         <div class="col-md-8"></div>
         <div class="col-md-6">
-            <div class="ttd-section">
-                <p>{{ $siteSetting->kota ?? 'Bogor' }}, {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</p>
-                <p>{{ $kepalaSekolah->jabatan }}</p>
+            <div class="ttd-section" style="position: relative;"> <!-- Tambahkan position: relative ke container -->
+
+                <p>{{ $siteSetting->kota ?? 'Bogor' }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
+                <p>{{ $kepalaSekolah->jabatan ?? 'Kepala Sekolah' }}</p>
                 <p>{{ $siteSetting->nama_sekolah }}</p>
 
-                <div class="ttd-space"></div>
+                <!-- Placeholder untuk menjaga ruang agar tidak tumpang tindih sebelum gambar muncul -->
+                <div style="height: 90px; margin: 5px 0;"></div>
 
                 <p class="nama-ttd">{{ $kepalaSekolah->nama }}</p>
                 @if ($kepalaSekolah->nip)
                     <p>NIP. {{ $kepalaSekolah->nip }}</p>
                 @endif
+
+                <!-- Gambar Tanda Tangan (Diletakkan di lapisan atas) -->
+                <div
+                    style="
+                position: absolute;
+                top: 10px; /* Sesuaikan ini untuk mengatur jarak dari atas container */
+                left: 32%;
+                transform: translateX(-50%); /* Untuk memusatkan gambar secara horizontal */
+                width: 160px; /* Sesuaikan ukuran sesuai kebutuhan */
+                height: auto;
+                z-index: 10; /* Pastikan z-index lebih tinggi dari elemen lain */
+                opacity: 0.7; /* Atur transparansi sesuai keinginan */
+                pointer-events: none; /* (Opsional) Agar gambar tidak menghalangi interaksi teks jika PDF interaktif) */
+            ">
+                    <img src="{{ public_path('images/ttd.png') }}" alt="Tanda Tangan"
+                        style="width: 250px; height: auto; max-height: 350px; object-fit: contain;">
+                </div>
+
             </div>
         </div>
     </div>

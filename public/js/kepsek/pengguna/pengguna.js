@@ -9,13 +9,29 @@ function escapeHtml(text) {
 
     const map = {
         '&': '&amp;',
-        '<': '<',
-        '>': '>',
+        '<': '&lt;',
+        '>': '&gt;',
         '"': '&quot;',
         "'": '&#039;'
     };
 
     return text.replace(/[&<>"']/g, (char) => map[char]);
+}
+
+// ========== CEK JUMLAH KEPSEK ==========
+async function checkKepsekCount() {
+    try {
+        const response = await fetch('/kepsek/check-kepsek-count', {
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+        const data = await response.json();
+        return data.count || 0;
+    } catch (error) {
+        console.error('Error checking kepsek count:', error);
+        return 0;
+    }
 }
 
 let table;
@@ -30,10 +46,10 @@ $(document).ready(function() {
             }
         },
         language: {
-            url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/id.json' // Hapus spasi di akhir
+            url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/id.json'
         },
         pageLength: 10,
-        order: [[8, 'desc']], // Urutkan berdasarkan kolom ke-9 (indeks 8) secara descending
+        order: [[7, 'desc']], // Urutkan berdasarkan kolom Terdaftar (indeks 7) secara descending
         columnDefs: [
             {
                 orderable: false,
@@ -52,12 +68,99 @@ $(document).ready(function() {
                 targets: 8 // Aksi - Prioritas ketiga
             },
             {
-                responsivePriority: 10001, // Gunakan angka tinggi untuk 'hide' terakhir
+                responsivePriority: 10001,
                 targets: 0 // No - Prioritas terendah
             }
         ]
     });
+
+    // ========== DISABLE ROLE KEPSEK JIKA SUDAH PENUH ==========
+    $('#modalTambahUser').on('shown.bs.modal', async function() {
+        const roleSelect = $(this).find('select[name="role"]');
+        const count = await checkKepsekCount();
+
+        // Disable option kepsek jika sudah ada 2
+        const kepsekOption = roleSelect.find('option[value="kepsek"]');
+        if (count >= 2) {
+            kepsekOption.prop('disabled', true);
+            kepsekOption.text('Kepala Sekolah (Maksimal 2 - Penuh)');
+        } else {
+            kepsekOption.prop('disabled', false);
+            kepsekOption.text('Kepala Sekolah');
+        }
+
+        // Handler untuk show warning
+        roleSelect.off('change').on('change', async function() {
+            if ($(this).val() === 'kepsek') {
+                const currentCount = await checkKepsekCount();
+                if (currentCount >= 2) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Batas Maksimal Tercapai',
+                        text: 'Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.',
+                        confirmButtonColor: '#b10d14'
+                    });
+                    $(this).val('');
+                } else {
+                    // Tampilkan warning info
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Perhatian!',
+                        html: 'Anda akan menambahkan role <strong>Kepala Sekolah</strong>.<br><small>Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.</small>',
+                        confirmButtonColor: '#b10d14',
+                        confirmButtonText: 'Saya Mengerti'
+                    });
+                }
+            }
+        });
+    });
+
+    // ========== RESET FORM SAAT MODAL DITUTUP ==========
+    $('#modalTambahUser').on('hidden.bs.modal', function() {
+        resetTambahForm();
+    });
 });
+
+// ========== RESET FORM TAMBAH ==========
+function resetTambahForm() {
+    const form = document.getElementById('formTambahUser');
+    if (form) {
+        form.reset();
+
+        // Reset password strength indicators
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+        if (strengthBar && strengthText) {
+            strengthBar.className = 'password-strength-fill';
+            strengthText.textContent = '';
+        }
+
+        // Reset password requirements
+        ['req-length', 'req-uppercase', 'req-lowercase', 'req-number'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('valid');
+                const icon = el.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fas', 'fa-check-circle');
+                    icon.classList.add('far', 'fa-circle');
+                }
+            }
+        });
+
+        // Reset password match indicator
+        const passwordMatch = document.getElementById('passwordMatch');
+        if (passwordMatch) {
+            passwordMatch.style.display = 'none';
+        }
+
+        // Remove is-invalid class
+        const passwordConfirm = document.getElementById('password_confirmation');
+        if (passwordConfirm) {
+            passwordConfirm.classList.remove('is-invalid');
+        }
+    }
+}
 
 // Fungsi untuk merefresh tabel (bisa digunakan jika diperlukan)
 function refreshTable() {
@@ -202,7 +305,7 @@ document.getElementById('formTambahUser')?.addEventListener('submit', function(e
 
     const formData = new FormData(this);
 
-    fetch('/kepsek/pengguna', { // Ganti dengan route yang sesuai
+    fetch('/kepsek/pengguna', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': token,
@@ -210,10 +313,22 @@ document.getElementById('formTambahUser')?.addEventListener('submit', function(e
             },
             body: formData
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok && response.status === 422) {
+                // Handle validation errors
+                return response.json().then(data => {
+                    throw { validationErrors: data.errors };
+                });
+            }
+            return response.json();
+        })
         .then(data => {
             if (data.message) {
                 $('#modalTambahUser').modal('hide');
+
+                // Reset form setelah berhasil
+                resetTambahForm();
+
                 Swal.fire({
                     icon: 'success',
                     title: 'Berhasil!',
@@ -222,31 +337,40 @@ document.getElementById('formTambahUser')?.addEventListener('submit', function(e
                 }).then(() => {
                     location.reload();
                 });
-            } else {
-                // Handle error response dari server (validasi dll)
-                console.error('Error dari server:', data);
-                 Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal!',
-                    text: data.message || 'Terjadi kesalahan saat menambahkan pengguna.',
-                    confirmButtonColor: '#b10d14'
-                });
             }
         })
         .catch(error => {
-            console.error('Fetch error:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: 'Terjadi kesalahan jaringan atau server saat menambahkan pengguna.',
-                confirmButtonColor: '#b10d14'
-            });
+            console.error('Error:', error);
+
+            // Tampilkan error validasi jika ada
+            if (error.validationErrors) {
+                let errorMessage = '';
+                Object.values(error.validationErrors).forEach(errors => {
+                    errors.forEach(err => {
+                        errorMessage += err + '<br>';
+                    });
+                });
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal!',
+                    html: errorMessage,
+                    confirmButtonColor: '#b10d14'
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal!',
+                    text: 'Terjadi kesalahan saat menambahkan pengguna.',
+                    confirmButtonColor: '#b10d14'
+                });
+            }
         });
 });
 
 // View User Detail
 function viewUser(id) {
-    fetch(`/kepsek/pengguna/${id}`, { // Ganti dengan route yang sesuai
+    fetch(`/kepsek/pengguna/${id}`, {
             headers: {
                 'Accept': 'text/html'
             }
@@ -269,7 +393,7 @@ function viewUser(id) {
 
 // Edit User
 function editUser(id) {
-    fetch(`/kepsek/pengguna/${id}/edit`, { // Ganti dengan route yang sesuai
+    fetch(`/kepsek/pengguna/${id}/edit`, {
             headers: {
                 'Accept': 'text/html'
             }
@@ -280,7 +404,10 @@ function editUser(id) {
             $('#modalEditUser').modal('show');
 
             // Reinitialize edit password strength checker after content is loaded
-            setTimeout(initEditPasswordChecker, 100);
+            setTimeout(() => {
+                initEditPasswordChecker();
+                initEditRoleValidation(id);
+            }, 100);
         })
         .catch(error => {
             console.error('Error fetching edit form:', error);
@@ -291,6 +418,53 @@ function editUser(id) {
                 confirmButtonColor: '#b10d14'
             });
         });
+}
+
+// Initialize Edit Role Validation
+async function initEditRoleValidation(userId) {
+    const editRoleSelect = document.querySelector('#modalEditUser select[name="role"]');
+
+    if (editRoleSelect) {
+        const originalRole = editRoleSelect.value;
+        const count = await checkKepsekCount();
+
+        // Disable option kepsek jika sudah penuh DAN user bukan kepsek
+        const kepsekOption = editRoleSelect.querySelector('option[value="kepsek"]');
+        if (count >= 2 && originalRole !== 'kepsek') {
+            kepsekOption.disabled = true;
+            kepsekOption.textContent = 'Kepala Sekolah (Maksimal 2 - Penuh)';
+        } else {
+            kepsekOption.disabled = false;
+            kepsekOption.textContent = 'Kepala Sekolah';
+        }
+
+        editRoleSelect.addEventListener('change', async function() {
+            const newRole = this.value;
+
+            // Cek hanya jika role diubah MENJADI kepsek (dari non-kepsek)
+            if (newRole === 'kepsek' && originalRole !== 'kepsek') {
+                const currentCount = await checkKepsekCount();
+
+                if (currentCount >= 2) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Batas Maksimal Tercapai',
+                        text: 'Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.',
+                        confirmButtonColor: '#b10d14'
+                    });
+                    this.value = originalRole; // Kembalikan ke role asli
+                } else {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Perhatian!',
+                        html: 'Anda akan mengubah role menjadi <strong>Kepala Sekolah</strong>.<br><small>Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.</small>',
+                        confirmButtonColor: '#b10d14',
+                        confirmButtonText: 'Saya Mengerti'
+                    });
+                }
+            }
+        });
+    }
 }
 
 // Initialize Edit Password Checker
@@ -378,7 +552,7 @@ function initEditPasswordChecker() {
             // Pastikan method PUT dikirimkan
             formData.append('_method', 'PUT');
 
-            fetch(`/kepsek/pengguna/${userId}`, { // Ganti dengan route yang sesuai
+            fetch(`/kepsek/pengguna/${userId}`, {
                     method: 'POST', // Fetch tetap POST, tapi kita tambahkan _method
                     headers: {
                         'X-CSRF-TOKEN': token,
@@ -386,7 +560,19 @@ function initEditPasswordChecker() {
                     },
                     body: formData
                 })
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok && response.status === 422) {
+                        return response.json().then(data => {
+                            throw { validationErrors: data.errors };
+                        });
+                    }
+                    if (!response.ok && response.status === 403) {
+                        return response.json().then(data => {
+                            throw { forbidden: data.message };
+                        });
+                    }
+                    return response.json();
+                })
                 .then(data => {
                     if (data.message) {
                         $('#modalEditUser').modal('hide');
@@ -398,25 +584,40 @@ function initEditPasswordChecker() {
                         }).then(() => {
                             location.reload();
                         });
-                    } else {
-                        // Handle error response dari server (validasi dll)
-                        console.error('Error dari server:', data);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal!',
-                            text: data.message || 'Terjadi kesalahan saat mengupdate pengguna.',
-                            confirmButtonColor: '#b10d14'
-                        });
                     }
                 })
                 .catch(error => {
-                    console.error('Fetch error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal!',
-                        text: 'Terjadi kesalahan jaringan atau server saat mengupdate pengguna.',
-                        confirmButtonColor: '#b10d14'
-                    });
+                    console.error('Error:', error);
+
+                    if (error.forbidden) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Akses Ditolak!',
+                            text: error.forbidden,
+                            confirmButtonColor: '#b10d14'
+                        });
+                    } else if (error.validationErrors) {
+                        let errorMessage = '';
+                        Object.values(error.validationErrors).forEach(errors => {
+                            errors.forEach(err => {
+                                errorMessage += err + '<br>';
+                            });
+                        });
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validasi Gagal!',
+                            html: errorMessage,
+                            confirmButtonColor: '#b10d14'
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: 'Terjadi kesalahan saat mengupdate pengguna.',
+                            confirmButtonColor: '#b10d14'
+                        });
+                    }
                 });
         });
     }
@@ -454,14 +655,21 @@ function deleteUser(id) {
                 return;
             }
 
-            fetch(`/kepsek/pengguna/${id}`, { // Ganti dengan route yang sesuai
+            fetch(`/kepsek/pengguna/${id}`, {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': token,
                     'Accept': 'application/json'
                 }
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok && response.status === 403) {
+                    return response.json().then(data => {
+                        throw { forbidden: data.message };
+                    });
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.message) {
                     Swal.fire({
@@ -485,12 +693,22 @@ function deleteUser(id) {
             })
             .catch(error => {
                 console.error('Fetch error:', error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal!',
-                    text: 'Terjadi kesalahan jaringan atau server saat menghapus pengguna.',
-                    confirmButtonColor: '#b10d14'
-                });
+
+                if (error.forbidden) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Akses Ditolak!',
+                        text: error.forbidden,
+                        confirmButtonColor: '#b10d14'
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal!',
+                        text: 'Terjadi kesalahan jaringan atau server saat menghapus pengguna.',
+                        confirmButtonColor: '#b10d14'
+                    });
+                }
             });
         }
     });

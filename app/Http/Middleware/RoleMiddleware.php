@@ -30,7 +30,7 @@ class RoleMiddleware
 
             // --- Modifikasi Mulai ---
             switch ($user->role) {
-                case 'kepsek':
+                case 'kepsek': 
                     $dashboardUrl = '/kepsek/dashboard';
                     break;
                 case 'guru':

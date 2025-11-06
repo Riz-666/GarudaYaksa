@@ -134,10 +134,25 @@
                                         onclick="viewUser({{ $user->id }})">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    <button class="btn-action edit" title="Edit" onclick="editUser({{ $user->id }})">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    @if (Auth::id() != $user->id)
+
+                                    @php
+                                        $isCurrentUserKepsek = Auth::user()->role === 'kepsek';
+                                        $isTargetUserKepsek = $user->role === 'kepsek';
+                                        $canEdit = !(
+                                            $isCurrentUserKepsek &&
+                                            $isTargetUserKepsek &&
+                                            Auth::id() != $user->id
+                                        );
+                                    @endphp
+
+                                    @if ($canEdit)
+                                        <button class="btn-action edit" title="Edit"
+                                            onclick="editUser({{ $user->id }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    @endif
+
+                                    @if (Auth::id() != $user->id && $canEdit)
                                         <button class="btn-action delete" title="Hapus"
                                             onclick="deleteUser({{ $user->id }})" data-nama="{{ $user->nama }}">
                                             <i class="fas fa-trash"></i>

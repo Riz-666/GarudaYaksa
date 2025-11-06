@@ -11,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\FcmService;
 use Illuminate\Support\Facades\Storage;
 
 class PendaftaranController extends Controller
@@ -144,6 +145,39 @@ class PendaftaranController extends Controller
             // Kirim notifikasi ke ORTU yang punya pendaftaran ini
             $ortu = $pendaftaran->user;
             $ortu->notify(new PendaftaranUpdatedNotification($pendaftaran, $oldStatus, $request->status));
+
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE ORTU
+            try {
+                $fcmService = new FcmService();
+                if ($ortu->fcm_token) {
+                    $statusText = [
+                        'diajukan' => 'Diajukan',
+                        'diproses' => 'Sedang Diproses',
+                        'diterima' => 'Diterima'
+                    ];
+
+                    $emoji = [
+                        'diajukan' => '📝',
+                        'diproses' => '⏳',
+                        'diterima' => '✅'
+                    ];
+
+                    $fcmService->sendToUser(
+                        $ortu->fcm_token,
+                        "Status Pendaftaran {$emoji[$request->status]}",
+                        "Pendaftaran {$pendaftaran->nama_siswa} telah {$statusText[$request->status]}",
+                        [
+                            'type' => 'pendaftaran_status_updated',
+                            'pendaftaran_id' => (string) $pendaftaran->id,
+                            'old_status' => $oldStatus,
+                            'new_status' => $request->status,
+                            'source' => 'web_kepsek',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (pendaftaran status update): ' . $e->getMessage());
+            }
 
             return response()->json([
                 'message' => "Status pendaftaran {$pendaftaran->nama_siswa} berhasil diubah menjadi {$statusText[$request->status]}",

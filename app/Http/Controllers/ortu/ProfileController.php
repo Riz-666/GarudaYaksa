@@ -152,4 +152,38 @@ class ProfileController extends Controller
             ->with('swal_text', 'Password Anda telah diperbarui.')
             ->with('swal_icon', 'success');
     }
+
+    /**
+ * Check if user profile is complete (untuk validasi download APK)
+ */
+
+public function checkCompletion()
+{
+    $user = Auth::user();
+
+    if ($user->role !== 'ortu') {
+        return response()->json([
+            'complete' => true
+        ]);
+    }
+
+    $requiredFields = [
+        'nik' => 'NIK',
+        'alamat' => 'Alamat',
+        'no_hp' => 'Nomor HP'
+    ];
+
+    $missingFields = [];
+
+    foreach ($requiredFields as $field => $label) {
+        if (empty($user->$field)) {
+            $missingFields[] = $label;
+        }
+    }
+
+    return response()->json([
+        'complete' => empty($missingFields),
+        'missing_fields' => $missingFields
+    ]);
+}
 }

@@ -116,7 +116,7 @@
                 @else
                     <!-- Guest Link: Login -->
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('login') }}">Login</a>
+                        <a class="nav-link" href="{{ route('login') }}">Login / Daftar</a>
                     </li>
                 @endauth
             </ul>

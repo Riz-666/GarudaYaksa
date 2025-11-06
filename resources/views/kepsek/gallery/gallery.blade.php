@@ -279,7 +279,7 @@
                             <!-- Tambahkan ini -->
                             <div class="col-12" id="deskripsiContainerTambah" style="display: none;">
                                 <label class="form-label">
-                                    <i class="fas fa-align-left"></i> Deskripsi
+                                    <i class="fas fa-align-left"></i> Alasan Revisi/Ditolak
                                 </label>
                                 <textarea class="form-control" name="deskripsi" rows="3" placeholder="Masukan Deskripsi Fasilitas..."></textarea>
                             </div>

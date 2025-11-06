@@ -34,6 +34,17 @@ class PenggunaController extends Controller
 
     public function store(Request $request)
     {
+
+        // Cek jumlah kepsek jika role yang dipilih adalah kepsek
+        if ($request->role === 'kepsek') {
+            $totalKepsek = User::where('role', 'kepsek')->count();
+            if ($totalKepsek >= 2) {
+                return response()->json([
+                    'errors' => ['role' => ['Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.']]
+                ], 422);
+            }
+        }
+
         // Validasi input
         $validator = Validator::make(
             $request->all(),
@@ -104,6 +115,23 @@ class PenggunaController extends Controller
     {
         $user = User::findOrFail($id);
 
+        // Cegah kepsek edit kepsek lain
+        if (Auth::user()->role === 'kepsek' && $user->role === 'kepsek' && Auth::id() != $user->id) {
+            return response()->json([
+                'message' => 'Anda tidak dapat mengubah data Kepala Sekolah lain.'
+            ], 403);
+        }
+
+        // Cek jumlah kepsek jika role diubah menjadi kepsek
+        if ($request->role === 'kepsek' && $user->role !== 'kepsek') {
+            $totalKepsek = User::where('role', 'kepsek')->count();
+            if ($totalKepsek >= 2) {
+                return response()->json([
+                    'errors' => ['role' => ['Maksimal hanya 2 Kepala Sekolah yang dapat didaftarkan.']]
+                ], 422);
+            }
+        }
+
         // Validasi input
         $validator = Validator::make(
             $request->all(),
@@ -160,12 +188,16 @@ class PenggunaController extends Controller
 
         // Cegah user menghapus dirinya sendiri
         if (Auth::id() == $user->id) {
-            return response()->json(
-                [
-                    'message' => 'Anda tidak dapat menghapus akun Anda sendiri.',
-                ],
-                403,
-            );
+            return response()->json([
+                'message' => 'Anda tidak dapat menghapus akun Anda sendiri.',
+            ], 403);
+        }
+
+        // Cegah kepsek hapus kepsek lain
+        if (Auth::user()->role === 'kepsek' && $user->role === 'kepsek') {
+            return response()->json([
+                'message' => 'Anda tidak dapat menghapus akun Kepala Sekolah lain.',
+            ], 403);
         }
 
         // Soft delete

@@ -16,7 +16,7 @@
                     <span class="badge-detail processing"><i class="fas fa-spinner"></i> Sedang Diproses</span>
                 @else
                     <span class="badge-detail accepted"><i class="fas fa-check-circle"></i> Diterima</span>
-
+                    <br>
                     <!-- TAMBAHKAN TOMBOL DOWNLOAD INI -->
                     <a href="{{ route('kepsek.pendaftaran.download-pdf', $pendaftaran->id) }}" class="btn-download-pdf"
                         target="_blank">
@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <!-- Detail Body --> 
+    <!-- Detail Body -->
     <div class="detail-body-section">
 
         <!-- Data Siswa -->

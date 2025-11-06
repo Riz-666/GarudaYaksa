@@ -11,6 +11,7 @@ use App\Models\Pendaftaran;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Notifications\NewRegistrationNotification;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -36,11 +37,9 @@ class PendaftaranController extends Controller
     {
         // Validasi
         $validator = Validator::make($request->all(), [
-            // Program
+            // ... (validasi tetap sama) ...
             'program' => 'required|in:kb_a,kb_b,tk_a,tk_b',
             'jenis_pendaftaran' => 'required|in:baru,pindahan,naik_kelas',
-
-            // Data Siswa
             'nama_siswa' => 'required|string|max:100',
             'nik_siswa' => 'required|string|max:20|unique:pendaftaran,nik_siswa',
             'tempat_lahir' => 'required|string|max:50',
@@ -53,24 +52,18 @@ class PendaftaranController extends Controller
             'golongan_darah' => 'nullable|in:A,B,AB,O',
             'alamat' => 'required|string',
             'catatan_khusus' => 'nullable|string',
-
-            // Data Orang Tua
             'nama_ayah' => 'required|string|max:100',
             'ttl_ayah' => 'required|date',
             'pendidikan_ayah' => 'required|string|max:100',
             'pekerjaan_ayah' => 'required|string|max:100',
             'penghasilan_ayah' => 'nullable|numeric',
-
             'nama_ibu' => 'required|string|max:100',
             'ttl_ibu' => 'required|date',
             'pendidikan_ibu' => 'required|string|max:100',
             'pekerjaan_ibu' => 'required|string|max:100',
             'penghasilan_ibu' => 'nullable|numeric',
-
             'hp_ortu' => 'required|string|max:20',
             'no_hp_darurat' => 'nullable|string|max:20',
-
-            // Dokumen
             'pas_foto' => 'required|image|mimes:jpg,jpeg,png|max:2048',
             'foto_ktp' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
             'kartu_keluarga' => 'required|mimes:jpg,jpeg,png,pdf|max:2048',
@@ -165,6 +158,30 @@ class PendaftaranController extends Controller
 
             DokumenPendaftaran::create($dokumenData);
 
+            // 🔥 KIRIM NOTIFIKASI KE KEPSEK VIA FCM
+            try {
+                $fcmService = new FcmService();
+                $kepseks = User::where('role', 'kepsek')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($kepseks)) {
+                    $fcmService->sendToMultipleUsers(
+                        $kepseks,
+                        'Pendaftaran Baru 📝',
+                        "Pendaftaran baru dari web: {$pendaftaran->nama_siswa}",
+                        [
+                            'type' => 'new_pendaftaran',
+                            'pendaftaran_id' => (string) $pendaftaran->id,
+                            'source' => 'web',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (pendaftaran web): ' . $e->getMessage());
+            }
+
             DB::commit();
 
             return redirect()->route('ortu.formulir.index')
@@ -180,13 +197,8 @@ class PendaftaranController extends Controller
                 Storage::disk('local')->deleteDirectory("private/pendaftaran/{$pendaftaran->id}");
             }
 
-            // LOG ERROR untuk debugging
             Log::error('Pendaftaran Error: ' . $e->getMessage());
             Log::error('Stack Trace: ' . $e->getTraceAsString());
-
-            // Kirim notifikasi ke SEMUA Kepsek
-            $kepseks = User::where('role', 'kepsek')->get();
-            Notification::send($kepseks, new NewRegistrationNotification($pendaftaran));
 
             return redirect()->back()
                 ->withInput()

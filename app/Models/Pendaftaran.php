@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB; // ✅ TAMBAHKAN INI
 
 class Pendaftaran extends Model
 {
@@ -66,7 +67,7 @@ class Pendaftaran extends Model
 
     public function testimoni()
     {
-        return $this->hasOne(Testimoni::class, 'pendaftaran_id'); // Sesuaikan 'pendaftaran_id' jika nama kolom foreign key berbeda
+        return $this->hasOne(Testimoni::class, 'pendaftaran_id');
     }
 
     // Accessor untuk nama program
@@ -78,7 +79,6 @@ class Pendaftaran extends Model
             'tk_a' => 'TK A (Usia 4-5 Tahun)',
             'tk_b' => 'TK B (Usia 5-6 Tahun)',
         ];
-
         return $programs[$this->program] ?? '-';
     }
 
@@ -90,11 +90,10 @@ class Pendaftaran extends Model
             'diproses' => '<span class="badge bg-info">Sedang Diproses</span>',
             'diterima' => '<span class="badge bg-success">Diterima</span>',
         ];
-
         return $badges[$this->status] ?? '-';
     }
 
-    // Generate nomor pendaftaran otomatis
+    // ✅ FIX: Generate nomor pendaftaran otomatis
     protected static function boot()
     {
         parent::boot();
@@ -106,17 +105,17 @@ class Pendaftaran extends Model
         });
     }
 
+    // ✅ FIX: Gunakan DB::table() BUKAN Eloquent untuk avoid infinite loop
     public static function generateNoPendaftaran()
     {
         $tahun = date('Y');
         $bulan = date('m');
-
-        // Format: REG-YYYYMM-XXXX
-        // Contoh: REG-202501-0001
-
         $prefix = "REG-{$tahun}{$bulan}-";
-        
-        $lastRecord = self::where('no_pendaftaran', 'like', $prefix . '%')
+
+        // ✅ GUNAKAN DB::table() BUKAN self::where()
+        $lastRecord = DB::table('pendaftaran')
+            ->where('no_pendaftaran', 'like', $prefix . '%')
+            ->whereNull('deleted_at')
             ->orderBy('no_pendaftaran', 'desc')
             ->first();
 

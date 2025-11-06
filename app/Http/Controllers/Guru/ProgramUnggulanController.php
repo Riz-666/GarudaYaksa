@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProgramUnggulan;
+use App\Models\User;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,6 +58,35 @@ class ProgramUnggulanController extends Controller
         }
 
         ProgramUnggulan::create($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $programText = [
+                    'kb' => 'KB',
+                    'tk' => 'TK',
+                    'ekskul' => 'Ekstrakurikuler',
+                    'Kurikulum' => 'Kurikulum'
+                ];
+
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Program Unggulan Baru ⭐',
+                    Auth::user()->nama . " menambahkan program {$programText[$request->nama_program]}: {$request->judul}",
+                    [
+                        'type' => 'program_unggulan_created',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (program created): ' . $e->getMessage());
+        }
 
         return response()->json(['message' => 'Program unggulan berhasil ditambahkan.']);
     }
@@ -88,12 +120,37 @@ class ProgramUnggulanController extends Controller
         }
 
         $programUnggulan->update($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Program Unggulan Diupdate ⭐',
+                    Auth::user()->nama . " mengupdate program: {$request->judul}",
+                    [
+                        'type' => 'program_unggulan_updated',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (program updated): ' . $e->getMessage());
+        }
 
         return response()->json(['message' => 'Program unggulan berhasil diperbarui.']);
     }
 
     public function destroy(ProgramUnggulan $programUnggulan)
     {
+        // Simpan judul sebelum dihapus
+        $judulProgram = $programUnggulan->judul;
+
         // Hapus file foto jika ada
         if ($programUnggulan->foto && Storage::disk('public')->exists($programUnggulan->foto)) {
             Storage::disk('public')->delete($programUnggulan->foto);
@@ -101,6 +158,29 @@ class ProgramUnggulanController extends Controller
 
         // Hapus permanen
         $programUnggulan->forceDelete();
+
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Program Unggulan Dihapus 🗑️',
+                    Auth::user()->nama . " menghapus program: {$judulProgram}",
+                    [
+                        'type' => 'program_unggulan_deleted',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (program deleted): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Program unggulan berhasil dihapus permanen.'

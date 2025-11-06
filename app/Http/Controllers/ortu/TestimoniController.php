@@ -7,9 +7,11 @@ use App\Models\Pendaftaran;
 use App\Models\Testimoni;
 use App\Models\User;
 use App\Notifications\NewTestimoniNotification;
+use App\Services\FcmService; // 🔥 TAMBAHIN INI
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log; // 🔥 TAMBAHIN INI
 use Illuminate\Support\Facades\Validator;
 
 class TestimoniController extends Controller
@@ -20,7 +22,7 @@ class TestimoniController extends Controller
         // Ambil data pendaftaran user yang statusnya 'diterima' dan belum punya testimoni
         $pendaftaranList = Pendaftaran::where('user_id', Auth::id())
             ->where('status', 'diterima')
-            ->whereDoesntHave('testimoni') // Belum punya testimoni
+            ->whereDoesntHave('testimoni')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -46,17 +48,14 @@ class TestimoniController extends Controller
             'pendaftaran_id' => [
                 'required',
                 'exists:pendaftaran,id',
-                // Validasi bahwa pendaftaran milik user yang login
                 function ($attribute, $value, $fail) {
                     $pendaftaran = Pendaftaran::find($value);
                     if (!$pendaftaran || $pendaftaran->user_id != Auth::id()) {
                         $fail('Data pendaftaran tidak valid.');
                     }
-                    // Validasi status pendaftaran harus 'diterima'
                     if ($pendaftaran && $pendaftaran->status != 'diterima') {
                         $fail('Testimoni hanya bisa diberikan untuk pendaftaran yang sudah diterima.');
                     }
-                    // Validasi belum ada testimoni untuk pendaftaran ini
                     if ($pendaftaran && $pendaftaran->testimoni) {
                         $fail('Anda sudah memberikan testimoni untuk pendaftaran ini.');
                     }
@@ -88,15 +87,36 @@ class TestimoniController extends Controller
                 'isi' => $request->isi,
                 'is_featured' => false,
                 'disetujui_oleh' => null,
-                'approved_at' => null, // Menunggu approval dari admin
+                'approved_at' => null,
                 'user_id' => Auth::id(),
             ]);
 
-            DB::commit();
+            // 🔥 KIRIM NOTIFIKASI KE KEPSEK VIA FCM
+            try {
+                $fcmService = new FcmService();
+                $kepseks = User::where('role', 'kepsek')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
 
-            // Kirim notifikasi ke SEMUA Kepsek
-            $kepseks = User::where('role', 'kepsek')->get();
-            Notification::send($kepseks, new NewTestimoniNotification($testimoni));
+                if (!empty($kepseks)) {
+                    $user = Auth::user();
+                    $fcmService->sendToMultipleUsers(
+                        $kepseks,
+                        'Testimoni Baru 💬',
+                        "Testimoni baru dari web: {$user->nama}",
+                        [
+                            'type' => 'new_testimoni',
+                            'testimoni_id' => (string) $testimoni->id,
+                            'source' => 'web',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (testimoni web): ' . $e->getMessage());
+            }
+
+            DB::commit();
 
             return redirect()->route('ortu.dashboard')
                 ->with('swal_title', 'Testimoni Berhasil Dikirim!')
@@ -104,6 +124,8 @@ class TestimoniController extends Controller
                 ->with('swal_icon', 'success');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Error saat simpan testimoni: ' . $e->getMessage());
+
             return redirect()->back()
                 ->withInput()
                 ->with('swal_title', 'Terjadi Kesalahan!')

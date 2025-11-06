@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Galeri;
 use App\Notifications\GalleryStatusUpdatedNotification;
 use Illuminate\Http\Request;
+use App\Services\FcmService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -151,7 +152,7 @@ class GaleriController extends Controller
 
         $data = $request->only(['judul', 'tipe', 'kategori', 'deskripsi', 'status']);
 
-        // ✅ TAMBAHKAN: Jika kepsek edit miliknya sendiri, otomatis disetujui
+        // TAMBAHKAN: Jika kepsek edit miliknya sendiri, otomatis disetujui
         if ($isKepsekPemilik) {
             $data['status'] = 'disetujui';
             $data['deskripsi'] = ''; // Kosongkan catatan jika ada
@@ -177,6 +178,34 @@ class GaleriController extends Controller
         $guru = $galeri->user;
         if ($guru) {
             $guru->notify(new GalleryStatusUpdatedNotification($galeri, $oldStatus, $request->status));
+
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE GURU
+            try {
+                $fcmService = new FcmService();
+                if ($guru->fcm_token) {
+                    $statusText = [
+                        'menunggu' => 'Menunggu',
+                        'disetujui' => 'Disetujui',
+                        'revisi' => 'Perlu Revisi',
+                        'ditolak' => 'Ditolak'
+                    ];
+
+                    $fcmService->sendToUser(
+                        $guru->fcm_token,
+                        'Status Gallery Diupdate 🎨',
+                        "Gallery '{$galeri->judul}' telah {$statusText[$request->status]}",
+                        [
+                            'type' => 'gallery_status_updated',
+                            'gallery_id' => (string) $galeri->id,
+                            'old_status' => $oldStatus,
+                            'new_status' => $request->status,
+                            'source' => 'web',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                \Log::error('FCM notification gagal (gallery status update): ' . $e->getMessage());
+            }
         }
     }
 

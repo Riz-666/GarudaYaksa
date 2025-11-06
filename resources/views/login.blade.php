@@ -1,15 +1,27 @@
     <!-- resources/views/login.blade.php -->
     @extends('layouts.app')
-    <title>@yield('title', 'Login | '. $siteSetting->nama_sekolah )</title>
+    <title>@yield('title', 'Login | ' . $siteSetting->nama_sekolah)</title>
     @section('css')
         <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+
+        <style>
+            .captcha-wrapper {
+                display: flex;
+                justify-content: center;
+                padding: 1rem;
+                background: #f8fafc;
+                border-radius: 10px;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            }
+        </style>
     @endsection
     @section('body')
         <div class="login-container">
             <div class="login-card">
                 <div class="login-header">
                     <div class="login-icon">
-                        <img src="{{ $siteSetting->favicon ? asset('storage/' . $siteSetting->favicon) : asset('images/garudayaksa.png') }}" alt="" style="width: 100px">
+                        <img src="{{ $siteSetting->favicon ? asset('storage/' . $siteSetting->favicon) : asset('images/garudayaksa.png') }}"
+                            alt="" style="width: 100px">
                     </div>
                     <h2>Selamat Datang</h2>
                     <p>{{ $siteSetting->nama_sekolah }}</p>
@@ -23,7 +35,9 @@
                             <label class="form-label">Email atau Username</label>
                             <div class="input-group-custom">
                                 <i class="fas fa-user input-icon"></i>
-                                <input type="text" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" placeholder="Masukkan email atau username" required> <!-- Ganti name menjadi 'email', tambahkan old dan error class -->
+                                <input type="text" class="form-control @error('email') is-invalid @enderror"
+                                    name="email" value="{{ old('email') }}" placeholder="Masukkan email atau username"
+                                    required> <!-- Ganti name menjadi 'email', tambahkan old dan error class -->
                             </div>
                             @error('email')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -34,7 +48,8 @@
                             <label class="form-label">Password</label>
                             <div class="input-group-custom">
                                 <i class="fas fa-lock input-icon"></i>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Masukkan password" required>
+                                <input type="password" class="form-control @error('password') is-invalid @enderror"
+                                    id="password" name="password" placeholder="Masukkan password" required>
                                 <i class="fas fa-eye password-toggle" id="togglePassword"></i>
                             </div>
                             @error('password')
@@ -44,13 +59,18 @@
 
                         <div class="remember-forgot">
                             <div class="form-check">
-                                <input type="checkbox" class="form-check-input" id="remember" name="remember"> <!-- Tambahkan name="remember" -->
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <!-- Tambahkan name="remember" -->
                                 <label class="form-check-label" for="remember">
                                     Ingat saya
                                 </label>
                             </div>
                         </div>
-
+                        <div class="form-group mt-3 text-center">
+                            <div class="captcha-wrapper">
+                                <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            </div>
+                        </div>
                         <button type="submit" class="btn-login">
                             Masuk
                         </button>
@@ -77,15 +97,18 @@
                                 d="M10.1993 3.85336C12.1142 3.85336 13.406 4.66168 14.1425 5.33717L17.0207 2.59107C15.253 0.985496 12.9527 0 10.1993 0C6.2106 0 2.76588 2.23672 1.08887 5.49214L4.38626 7.99466C5.21352 5.59183 7.50242 3.85336 10.1993 3.85336Z"
                                 fill="#EB4335" />
                         </svg>
-                        <span>Daftar dengan Google</span>
+                        <span>Login dengan Google</span>
                     </a>
                     <div class="register-link">
-                        Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a> <!-- Pastikan route name benar -->
+                        Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a>
+                        <!-- Pastikan route name benar -->
                     </div>
                 </div>
             </div>
         </div>
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
         <!-- SweetAlert Script -->
         <script>
             // Toggle Password Visibility
@@ -138,7 +161,14 @@
                 });
             @endif
         </script>
-        <!-- End SweetAlert Script -->
-
+        <script>
+            @if (session('swal_title'))
+                Swal.fire({
+                    title: "{{ session('swal_title') }}",
+                    text: "{{ session('swal_text') }}",
+                    icon: "{{ session('swal_icon') }}",
+                    confirmButtonText: 'OK'
+                });
+            @endif
+        </script>
     @endsection
-

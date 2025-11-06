@@ -12,7 +12,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('guru_staff', function (Blueprint $table) {
-            $table->string('nip', 50);
+            $table->string('nip', 50)->nullable();
         });
     }
 

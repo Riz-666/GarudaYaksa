@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\GallerySubmissionNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\FcmService;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -109,6 +110,31 @@ class GaleriController extends Controller
         $kepseks = User::where('role', 'kepsek')->get();
         Notification::send($kepseks, new GallerySubmissionNotification($gallery));
 
+        // 🔥 TAMBAHIN INI - KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new \App\Services\FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Gallery Baru Menunggu Approval 🎨',
+                    "Gallery baru dari" . Auth::user()->nama . ": {$gallery->judul}",
+                    [
+                        'type' => 'gallery_submission',
+                        'gallery_id' => (string) $gallery->id,
+                        'status' => 'menunggu',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            \Log::error('FCM notification gagal (gallery submission): ' . $e->getMessage());
+        }
+
         return response()->json([
             'message' => 'Data galeri berhasil ditambahkan dan menunggu persetujuan!'
         ]);
@@ -199,6 +225,33 @@ class GaleriController extends Controller
         }
 
         $galeri->update($data);
+
+        // 🔥 TAMBAHIN INI - KIRIM FCM KE KEPSEK (jika status berubah ke menunggu)
+        if (in_array($galeri->status, ['revisi', 'ditolak'])) {
+            try {
+                $fcmService = new \App\Services\FcmService();
+                $kepseks = User::where('role', 'kepsek')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($kepseks)) {
+                    $fcmService->sendToMultipleUsers(
+                        $kepseks,
+                        'Gallery Diupdate & Menunggu Review 🎨',
+                        "Gallery '{$galeri->judul}' telah diperbarui oleh " . Auth::user()->nama,
+                        [
+                            'type' => 'gallery_resubmission',
+                            'gallery_id' => (string) $galeri->id,
+                            'status' => 'menunggu',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+            } catch (\Exception $e) {
+                \Log::error('FCM notification gagal (gallery resubmission): ' . $e->getMessage());
+            }
+        }
 
         return response()->json([
             'message' => 'Data galeri berhasil diperbarui' . (in_array($galeri->status, ['revisi', 'ditolak']) ? ' dan menunggu persetujuan kembali!' : '!')

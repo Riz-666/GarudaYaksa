@@ -7,6 +7,7 @@ use App\Models\KalenderAcara;
 use App\Models\User;
 use App\Notifications\KalenderAcaraCreatedNotification;
 use Carbon\Carbon;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -76,6 +77,76 @@ class KalenderAcaraController extends Controller
                 Log::error('Notifikasi gagal dikirim', ['error' => $e->getMessage()]);
             }
 
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE KEPSEK, ORTU, DAN GURU LAIN
+            try {
+                $fcmService = new \App\Services\FcmService();
+                $currentGuruId = Auth::id();
+
+                // 1. Kirim ke KEPSEK
+                $kepseks = User::where('role', 'kepsek')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($kepseks)) {
+                    $fcmService->sendToMultipleUsers(
+                        $kepseks,
+                        'Acara Baru dari ' . Auth::user()->nama . ' 📅',
+                        "Acara baru: {$acara->judul_acara}",
+                        [
+                            'type' => 'kalender_acara_created',
+                            'acara_id' => (string) $acara->id,
+                            'creator_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+                // 2. Kirim ke ORTU
+                $ortus = User::where('role', 'ortu')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($ortus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $ortus,
+                        'Acara Baru 📅',
+                        "Ada acara baru: {$acara->judul_acara}",
+                        [
+                            'type' => 'kalender_acara_created',
+                            'acara_id' => (string) $acara->id,
+                            'creator_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+                // 3. Kirim ke GURU LAIN (kecuali yang buat)
+                $guruLain = User::where('role', 'guru')
+                    ->where('id', '!=', $currentGuruId)
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($guruLain)) {
+                    $fcmService->sendToMultipleUsers(
+                        $guruLain,
+                        'Acara Baru dari ' . Auth::user()->nama . ' 📅',
+                        "Acara baru: {$acara->judul_acara}",
+                        [
+                            'type' => 'kalender_acara_created',
+                            'acara_id' => (string) $acara->id,
+                            'creator_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (create acara guru): ' . $e->getMessage());
+            }
+
             Log::info('Acara berhasil dibuat oleh Guru', ['acara_id' => $acara->id, 'user_id' => Auth::id()]);
 
             return response()->json(['message' => 'Acara berhasil ditambahkan.'], 200);
@@ -132,6 +203,76 @@ class KalenderAcaraController extends Controller
             $kalender_acara->save();
 
             Log::info('Acara berhasil diupdate oleh Guru', ['acara_id' => $kalender_acara->id, 'user_id' => Auth::id()]);
+
+            // 🔥 TAMBAHIN INI - KIRIM FCM KE KEPSEK, ORTU, DAN GURU LAIN
+            try {
+                $fcmService = new \App\Services\FcmService();
+                $currentGuruId = Auth::id();
+
+                // 1. Kirim ke KEPSEK
+                $kepseks = User::where('role', 'kepsek')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($kepseks)) {
+                    $fcmService->sendToMultipleUsers(
+                        $kepseks,
+                        'Acara Diupdate oleh ' . Auth::user()->nama . ' 📅',
+                        "Acara '{$kalender_acara->judul_acara}' telah diperbarui",
+                        [
+                            'type' => 'kalender_acara_updated',
+                            'acara_id' => (string) $kalender_acara->id,
+                            'updater_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+                // 2. Kirim ke ORTU
+                $ortus = User::where('role', 'ortu')
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($ortus)) {
+                    $fcmService->sendToMultipleUsers(
+                        $ortus,
+                        'Acara Diperbarui oleh ' . Auth::user()->nama . ' 📅',
+                        "Acara '{$kalender_acara->judul_acara}' telah diperbarui",
+                        [
+                            'type' => 'kalender_acara_updated',
+                            'acara_id' => (string) $kalender_acara->id,
+                            'updater_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+                // 3. Kirim ke GURU LAIN (kecuali yang update)
+                $guruLain = User::where('role', 'guru')
+                    ->where('id', '!=', $currentGuruId)
+                    ->whereNotNull('fcm_token')
+                    ->pluck('fcm_token')
+                    ->toArray();
+
+                if (!empty($guruLain)) {
+                    $fcmService->sendToMultipleUsers(
+                        $guruLain,
+                        'Acara Diupdate oleh ' . Auth::user()->nama . ' 📅',
+                        "Acara '{$kalender_acara->judul_acara}' telah diperbarui",
+                        [
+                            'type' => 'kalender_acara_updated',
+                            'acara_id' => (string) $kalender_acara->id,
+                            'updater_role' => 'guru',
+                            'source' => 'web_guru',
+                        ]
+                    );
+                }
+
+            } catch (\Exception $e) {
+                Log::error('FCM notification gagal (update acara guru): ' . $e->getMessage());
+            }
 
             return response()->json(['message' => 'Acara berhasil diperbarui.'], 200);
         } catch (\Illuminate\Validation\ValidationException $e) {

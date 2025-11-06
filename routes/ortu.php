@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::post('/notifications/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
 Route::get('/status/mark-and-redirect', [NotificationController::class, 'markAsReadAndRedirect'])->name('status.mark-and-redirect');
+
+
 // Formulir Pendaftaran
 Route::get('/formulir', [PendaftaranController::class, 'index'])->name('formulir.index');
 Route::get('/formulir/create', [PendaftaranController::class, 'create'])->name('formulir.create');
@@ -55,6 +57,9 @@ Route::get('/formulir/{id}/view-surat', [PendaftaranController::class, 'viewSura
 Route::get('/profile/{id}', [ProfileController::class, 'edit'])->name('profile.edit')->withoutMiddleware('check.profile.complete');
 Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update')->withoutMiddleware('check.profile.complete');
 Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password')->withoutMiddleware('check.profile.complete');
+Route::get('/profile/check-completion', [ProfileController::class, 'checkCompletion'])
+    ->name('profile.check-completion')
+    ->withoutMiddleware('check.profile.complete');
 
 // Notifikasi
 Route::get('/notifikasi', [DashboardController::class, 'notifikasi'])->name('notifikasi');

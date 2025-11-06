@@ -1,16 +1,20 @@
 <?php
 
+use App\Http\Controllers\AplikasiController;
 use App\Http\Controllers\BiayaPendidikanController;
 use App\Http\Controllers\FormulirPendaftaranController;
 use App\Http\Controllers\GalleryFotoController;
 use App\Http\Controllers\GalleryVideoController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramEkskulController;
 use App\Http\Controllers\ProgramKbTkController;
 use App\Http\Controllers\ProgramKurikulumController;
 use Illuminate\Support\Facades\Route;
+
+
 
 
 
@@ -34,6 +38,27 @@ Route::middleware('guest')->group(function () {
 // Auth only routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
+
+
+
+// Aplikasi Routes - Authenticated users only
+Route::middleware(['auth'])->prefix('aplikasi')->name('aplikasi.')->group(function () {
+
+    // Check if aplikasi exists (untuk semua user)
+    Route::get('/check', [AplikasiController::class, 'checkAplikasi'])->name('check');
+
+    // Get aplikasi info (untuk semua user)
+    Route::get('/info', [AplikasiController::class, 'info'])->name('info');
+
+    // Download aplikasi (untuk semua user yang sudah login)
+    Route::get('/download', [AplikasiController::class, 'download'])->name('download');
+
+    // Upload & Delete (Kepsek only)
+    Route::middleware(['role:kepsek'])->group(function () {
+        Route::post('/upload', [AplikasiController::class, 'upload'])->name('upload');
+        Route::delete('/delete', [AplikasiController::class, 'delete'])->name('delete');
+    });
 });
 
 

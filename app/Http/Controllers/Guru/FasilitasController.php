@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Fasilitas;
+use App\Models\User;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -53,6 +57,28 @@ class FasilitasController extends Controller
         }
 
         Fasilitas::create($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Fasilitas Baru Ditambahkan 🏫',
+                    Auth::user()->nama . " menambahkan fasilitas: {$request->nama_fasilitas}",
+                    [
+                        'type' => 'fasilitas_created',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (fasilitas created): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data fasilitas berhasil ditambahkan!'
@@ -93,6 +119,28 @@ class FasilitasController extends Controller
         }
 
         $fasilitas->update($data);
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Fasilitas Diupdate 🏫',
+                    Auth::user()->nama . " mengupdate fasilitas: {$request->nama_fasilitas}",
+                    [
+                        'type' => 'fasilitas_updated',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (fasilitas updated): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data fasilitas berhasil diperbarui!'
@@ -101,13 +149,39 @@ class FasilitasController extends Controller
 
     public function destroy(Fasilitas $fasilitas)
     {
+        // Simpan nama sebelum dihapus
+        $namaFasilitas = $fasilitas->nama_fasilitas;
+
         // Hapus file fisik jika ada
         if ($fasilitas->foto && Storage::disk('public')->exists($fasilitas->foto)) {
             Storage::disk('public')->delete($fasilitas->foto);
         }
 
-        // Hapus permanen dari database (atau gunakan soft delete jika diinginkan)
+        // Hapus permanen dari database
         $fasilitas->forceDelete();
+
+        // 🔥 KIRIM FCM KE KEPSEK
+        try {
+            $fcmService = new FcmService();
+            $kepseks = User::where('role', 'kepsek')
+                ->whereNotNull('fcm_token')
+                ->pluck('fcm_token')
+                ->toArray();
+
+            if (!empty($kepseks)) {
+                $fcmService->sendToMultipleUsers(
+                    $kepseks,
+                    'Fasilitas Dihapus 🗑️',
+                    Auth::user()->nama . " menghapus fasilitas: {$namaFasilitas}",
+                    [
+                        'type' => 'fasilitas_deleted',
+                        'source' => 'web_guru',
+                    ]
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error('FCM notification gagal (fasilitas deleted): ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Data fasilitas berhasil dihapus permanen.'
