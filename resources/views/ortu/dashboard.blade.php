@@ -50,27 +50,66 @@
             <div class="stat-label">Notifikasi Baru</div>
         </div>
     </div>
+    <!-- Welcome Card - Update dengan info kuota -->
+<div class="content-card">
+    <div class="content-card-header">
+        <h5><i class="fas fa-info-circle text-primary"></i> Selamat Datang di Portal Orang Tua</h5>
+    </div>
+    <p>Halo, <strong>{{ Auth::user()->nama }}</strong>! Selamat datang di portal pendaftaran {{ $siteSetting->nama_sekolah }}.</p>
 
-    <!-- Welcome Card -->
-    <div class="content-card">
-        <div class="content-card-header">
-            <h5><i class="fas fa-info-circle text-primary"></i> Selamat Datang di Portal Orang Tua</h5>
+    <!-- ✅ TAMBAHKAN INFO KUOTA -->
+    @php
+        $pendingCount = \App\Models\Pendaftaran::where('user_id', Auth::id())
+            ->whereIn('status', ['diajukan', 'diproses'])
+            ->count();
+        $hasReachedMax = $pendingCount >= 3;
+        $sisaSlot = 3 - $pendingCount;
+    @endphp
+
+    @if($hasReachedMax)
+        <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+            <i class="fas fa-exclamation-triangle me-3" style="font-size: 1.5rem;"></i>
+            <div>
+                <strong>Kuota Pendaftaran Penuh!</strong><br>
+                <small>Anda sudah mendaftarkan 3 anak dan sedang menunggu verifikasi. Anda tidak dapat membuat pendaftaran baru hingga salah satu pendaftaran disetujui atau ditolak.</small>
+            </div>
         </div>
-        <p>Halo, <strong>{{ Auth::user()->nama }}</strong>! Selamat datang di portal pendaftaran {{ $siteSetting->nama_sekolah }}.</p>
-        <p>Di sini Anda dapat:</p>
-        <ul>
-            <li>Mengisi formulir pendaftaran untuk calon siswa baru</li>
-            <li>Memantau status pendaftaran secara real-time</li>
-            <li>Melihat informasi penting terkait proses penerimaan</li>
-            <li>Memberikan Testimoni</li>
-        </ul>
-        <div class="mt-4">
+    @elseif($pendingCount > 0)
+        <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
+            <i class="fas fa-info-circle me-3" style="font-size: 1.5rem;"></i>
+            <div>
+                <strong>Sisa Kuota Pendaftaran: {{ $sisaSlot }} dari 3</strong><br>
+                <small>Anda masih dapat mendaftarkan {{ $sisaSlot }} anak lagi.</small>
+            </div>
+        </div>
+    @endif
+
+    <p>Di sini Anda dapat:</p>
+    <ul>
+        <li>Mengisi formulir pendaftaran untuk calon siswa baru</li>
+        <li>Memantau status pendaftaran secara real-time</li>
+        <li>Melihat informasi penting terkait proses penerimaan</li>
+        <li>Memberikan Testimoni</li>
+    </ul>
+    <div class="mt-4">
+        @if($hasReachedMax)
+            <button class="btn btn-secondary" disabled style="opacity: 0.6;">
+                <i class="fas fa-ban"></i> Kuota Pendaftaran Penuh
+            </button>
+            <a href="{{ Route('ortu.status') }}" class="btn btn-info">
+                <i class="fas fa-clipboard-check"></i> Cek Status Pendaftaran
+            </a>
+        @else
             <a href="{{ Route('ortu.formulir.index') }}" class="btn btn-primary"
                 style="background: linear-gradient(135deg, var(--primary-red), var(--orange)); border: none;">
                 <i class="fas fa-plus-circle"></i> Mulai Pendaftaran
+                @if($pendingCount > 0)
+                    <span class="badge bg-light text-dark ms-2">{{ $sisaSlot }} slot tersisa</span>
+                @endif
             </a>
-        </div>
+        @endif
     </div>
+</div>
 
     <!-- Recent Activity -->
     <div class="content-card">

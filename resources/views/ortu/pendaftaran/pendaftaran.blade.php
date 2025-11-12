@@ -18,7 +18,33 @@
                 </div>
             </div>
         </div>
+        @if($hasReachedMax)
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-start">
+                    <i class="fas fa-exclamation-triangle me-3 mt-1" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5 class="alert-heading mb-2">Batas Maksimal Pendaftaran Tercapai</h5>
+                        <p class="mb-0">
+                            Anda sudah memiliki <strong>{{ $pendingCount }} pendaftaran</strong> yang sedang diproses.
+                            Anda tidak dapat membuat pendaftaran baru hingga salah satu pendaftaran diterima atau ditolak.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            @endif
 
+            @if(!$hasReachedMax)
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle me-3" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <strong>Sisa Kuota:</strong> Anda dapat mendaftarkan <strong>{{ 3 - $pendingCount }}</strong> anak lagi.
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
         <div class="row">
             <div class="col-12">
                 <form id="registrationForm" action="{{ route('ortu.formulir.store') }}" method="POST" enctype="multipart/form-data">

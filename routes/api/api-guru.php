@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Guru\DashboardController;
 use App\Http\Controllers\Api\Guru\GalleryController;
-use App\Http\Controllers\Api\Guru\KalenderAcaraController; 
+use App\Http\Controllers\Api\Guru\KalenderAcaraController;
 
 Route::middleware('api_role:guru')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);

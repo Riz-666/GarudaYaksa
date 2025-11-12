@@ -331,11 +331,35 @@
                 <i class="fas fa-home"></i>
                 <span>Dashboard</span>
             </a>
+            <!-- ✅ FORMULIR PENDAFTARAN WITH CONDITIONAL DISABLE -->
+        @php
+            $pendingCount = \App\Models\Pendaftaran::where('user_id', Auth::id())
+                ->whereIn('status', ['diajukan', 'diproses'])
+                ->count();
+            $hasReachedMax = $pendingCount >= 3;
+        @endphp
+
+        @if($hasReachedMax)
+            <!-- DISABLED STATE -->
+            <a href="javascript:void(0)"
+                class="menu-item disabled"
+                style="opacity: 0.5; cursor: not-allowed; pointer-events: none;"
+                title="Batas maksimal pendaftaran tercapai">
+                <i class="fas fa-file-alt"></i>
+                <span>Formulir Pendaftaran</span>
+                <span class="menu-badge bg-danger" style="font-size: 0.7rem;">Penuh</span>
+            </a>
+        @else
+            <!-- NORMAL STATE -->
             <a href="{{ Route('ortu.formulir.index') }}"
                 class="menu-item {{ request()->routeIs('ortu.formulir.index') ? 'active' : '' }}">
                 <i class="fas fa-file-alt"></i>
                 <span>Formulir Pendaftaran</span>
+                @if($pendingCount > 0)
+                    <span class="menu-badge bg-info" style="font-size: 0.7rem;">{{ 3 - $pendingCount }} slot</span>
+                @endif
             </a>
+        @endif
             <a href="{{ Route('ortu.status.mark-and-redirect') }}"
                 class="menu-item {{ request()->routeIs('ortu.status') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-check"></i>

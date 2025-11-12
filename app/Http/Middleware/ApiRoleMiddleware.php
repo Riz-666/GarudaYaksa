@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Log;
 
 class ApiRoleMiddleware
@@ -21,40 +21,25 @@ class ApiRoleMiddleware
         }
 
         try {
-            // Split token: "12|abc123" -> hash only "abc123"
-            if (strpos($token, '|') !== false) {
-                $tokenParts = explode('|', $token, 2);
-                $plainToken = $tokenParts[1];
-                $tokenHash = hash('sha256', $plainToken);
-            } else {
-                $tokenHash = hash('sha256', $token);
-            }
+            $accessToken = PersonalAccessToken::findToken($token);
 
-            // Query token
-            $personalAccessToken = DB::table('personal_access_tokens')
-                ->where('token', $tokenHash)
-                ->first();
-
-            if (!$personalAccessToken) {
+            if (!$accessToken) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Invalid or expired token'
                 ], 401);
             }
 
-            // Check expiry
-            if ($personalAccessToken->expires_at && now()->greaterThan($personalAccessToken->expires_at)) {
+            // ✅ Cek expiry
+            if ($accessToken->expires_at && $accessToken->expires_at->isPast()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Token expired'
                 ], 401);
             }
 
-            // Load user
-            $user = DB::table('users')
-                ->where('id', $personalAccessToken->tokenable_id)
-                ->whereNull('deleted_at')
-                ->first();
+            // ✅ Ambil user langsung dari tokenable (relasi Sanctum)
+            $user = $accessToken->tokenable;
 
             if (!$user) {
                 return response()->json([
@@ -62,18 +47,27 @@ class ApiRoleMiddleware
                     'message' => 'User not found'
                 ], 401);
             }
-            
-            // Check role
+
             if (!in_array($user->role, $roles)) {
+                // log detail server-side
+                Log::warning('Unauthorized role access attempt', [
+                    'user_id' => $user->id,
+                    'user_role' => $user->role,
+                    'required_roles' => $roles,
+                    'route' => $request->path(),
+                    'ip' => $request->ip(),
+                    'time' => now()->toIso8601String(),
+                ]);
+
+                // response ke client GENERIC
                 return response()->json([
                     'success' => false,
-                    'message' => 'Forbidden - You do not have permission',
-                    'your_role' => $user->role,
-                    'required_roles' => $roles,
+                    'message' => 'Forbidden'
                 ], 403);
             }
 
-            // ✅ FIX: Set user ke request attributes (bukan merge)
+
+            // ✅ Simpan info user di request
             $request->attributes->set('auth_user_id', $user->id);
             $request->attributes->set('auth_user_name', $user->nama);
             $request->attributes->set('auth_user_role', $user->role);
@@ -87,7 +81,7 @@ class ApiRoleMiddleware
             return response()->json([
                 'success' => false,
                 'message' => 'Authentication error',
-                'error' => $e->getMessage()
+                'error' => env('APP_DEBUG') ? $e->getMessage() : null
             ], 500);
         }
     }

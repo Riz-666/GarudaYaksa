@@ -34,7 +34,7 @@ Route::middleware(['api_role:kepsek'])->group(function () {
         Route::post('/{id}/update-status', [PendaftaranController::class, 'updateStatus']);
         Route::delete('/{id}', [PendaftaranController::class, 'destroy']);
 
-        // Dokumen  
+        // Dokumen
         Route::get('/{id}/dokumen', [PendaftaranController::class, 'getDokumenList']);
         Route::get('/{id}/dokumen/{jenis}', [PendaftaranController::class, 'getDokumen']);
 

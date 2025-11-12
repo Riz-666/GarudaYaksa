@@ -25,6 +25,7 @@ class User extends Authenticatable
         'notification_enabled',
         'notification_preferences',
         'fcm_token',
+        'device_id',
     ];
 
     protected $hidden = [
