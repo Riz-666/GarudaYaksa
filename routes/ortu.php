@@ -30,7 +30,7 @@ Route::get('/formulir', [PendaftaranController::class, 'index'])->name('formulir
 Route::get('/formulir/create', [PendaftaranController::class, 'create'])->name('formulir.create');
 Route::post('/formulir/submit', [PendaftaranController::class, 'store'])->name('formulir.store');
 Route::get('/formulir/show/{id}', [PendaftaranController::class, 'show'])->name('formulir.show');
-//Edit
+//Edit 
 Route::get('/formulir/{id}/edit', [PendaftaranController::class, 'edit'])->name('formulir.edit');
 Route::put('/formulir/{id}', [PendaftaranController::class, 'update'])->name('formulir.update');
 // Delete

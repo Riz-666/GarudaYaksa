@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Validator;
 
 class PendaftaranController extends Controller
 {
-    // Halaman List Pendaftaran
     public function index()
     {
         $pendaftaran = Pendaftaran::where('user_id', Auth::id())
@@ -29,12 +28,36 @@ class PendaftaranController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('ortu.pendaftaran.pendaftaran', compact('pendaftaran'));
+        // ✅ Hitung sisa kuota
+        $pendingCount = Pendaftaran::where('user_id', Auth::id())
+            ->whereIn('status', ['diajukan', 'diproses'])
+            ->count();
+
+        $hasReachedMax = $pendingCount >= 3;
+
+        // ✅ REDIRECT JIKA SUDAH MENCAPAI BATAS MAKSIMAL
+        if ($hasReachedMax) {
+            return redirect()->route('ortu.dashboard')
+                ->with('swal_title', 'Batas Maksimal Pendaftaran Tercapai!')
+                ->with('swal_text', 'Anda sudah memiliki 3 pendaftaran yang sedang diproses. Harap tunggu hingga salah satu pendaftaran diterima atau ditolak untuk dapat membuat pendaftaran baru.')
+                ->with('swal_icon', 'warning')
+                ->with('swal_confirmButtonText', 'Mengerti');
+        }
+
+        return view('ortu.pendaftaran.pendaftaran', compact('pendaftaran', 'hasReachedMax', 'pendingCount'));
     }
 
     // Store Data
     public function store(Request $request)
     {
+
+        // ✅ Cek kuota pendaftaran
+        if ($this->hasReachedMaxPendaftaran(Auth::id())) {
+            return redirect()->back()
+                ->with('swal_title', 'Batas Maksimal Tercapai!')
+                ->with('swal_text', 'Anda sudah memiliki 3 pendaftaran yang sedang diproses. Harap tunggu hingga salah satu pendaftaran diterima atau ditolak.')
+                ->with('swal_icon', 'warning');
+        }
         // Validasi
         $validator = Validator::make($request->all(), [
             // ... (validasi tetap sama) ...
@@ -725,5 +748,14 @@ public function viewSuratPenerimaan($id)
 
     // Stream PDF (tampilkan di browser)
     return $pdf->stream('Surat_Penerimaan_' . $pendaftaran->no_pendaftaran . '.pdf');
+}
+
+private function hasReachedMaxPendaftaran($userId)
+{
+    $count = Pendaftaran::where('user_id', $userId)
+        ->whereIn('status', ['diajukan', 'diproses'])
+        ->count();
+
+    return $count >= 3;
 }
 }

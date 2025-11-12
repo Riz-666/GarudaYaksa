@@ -9,45 +9,80 @@ use Illuminate\Support\Facades\Log;
 
 class FcmController extends Controller
 {
+    /**
+     * Update FCM Token
+     */
     public function updateToken(Request $request)
     {
         $request->validate([
-            'fcm_token' => 'required|string',
+            'fcm_token' => 'required|string|max:255',
+            'device_id' => 'required|string|max:255',
         ]);
 
         try {
-            // ✅ JANGAN PAKE Auth::user(), LANGSUNG AMBIL DARI REQUEST
             $userId = $request->attributes->get('auth_user_id');
 
             if (!$userId) {
-                Log::error('❌ User ID not found in request');
+                Log::warning('[FCM] Unauthorized token update attempt');
                 return response()->json([
                     'success' => false,
                     'message' => 'Unauthorized',
                 ], 401);
             }
 
-            Log::info('🔄 Updating FCM token', [
+            $user = DB::table('users')->where('id', $userId)->first();
+
+            if (!$user) {
+                Log::error('[FCM] User not found', ['user_id' => $userId]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User tidak ditemukan',
+                ], 404);
+            }
+
+            Log::info('[FCM] Update token request', [
                 'user_id' => $userId,
-                'fcm_token' => substr($request->fcm_token, 0, 20) . '...',
+                'email' => $user->email,
+                'stored_device' => $user->device_id,
+                'request_device' => $request->device_id,
             ]);
 
-            // ✅ DIRECT DATABASE UPDATE (bypass Eloquent)
+            // VALIDASI DEVICE (LEBIH KETAT)
+            if ($user->device_id && $user->device_id !== $request->device_id) {
+                Log::warning("[FCM] Device mismatch", [
+                    'user_id' => $userId,
+                    'stored_device' => $user->device_id,
+                    'request_device' => $request->device_id,
+                ]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Device tidak dikenali. Silakan login ulang.',
+                ], 403);
+            }
+
+            // UPDATE FCM TOKEN + DEVICE_ID
             DB::table('users')
                 ->where('id', $userId)
                 ->update([
                     'fcm_token' => $request->fcm_token,
+                    'device_id' => $request->device_id,
                     'updated_at' => now(),
                 ]);
 
-            Log::info('✅ FCM token updated successfully', ['user_id' => $userId]);
+            Log::info('[FCM] Token updated successfully', [
+                'user_id' => $userId,
+                'device_id' => $request->device_id,
+            ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'FCM token updated successfully',
             ]);
+
         } catch (\Exception $e) {
-            Log::error('❌ Error updating FCM token', [
+            Log::error('[FCM] Token update failed', [
+                'user_id' => $request->attributes->get('auth_user_id'),
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -55,101 +90,85 @@ class FcmController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update FCM token',
-                'error' => $e->getMessage(),
+                'error' => app()->environment('production') ? null : $e->getMessage(),
             ], 500);
         }
     }
 
-    public function testNotification(Request $request)
-{
-    try {
-        $userId = $request->attributes->get('auth_user_id');
+    /**
+     * FIXED: Delete FCM Token dengan better error handling
+     */
+    public function deleteToken(Request $request)
+    {
+        try {
+            // Coba ambil dari middleware dulu
+            $userId = $request->attributes->get('auth_user_id');
 
-        if (!$userId) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized'
-            ], 401);
-        }
+            // Kalau tidak ada, coba dari Sanctum user() sebagai fallback
+            if (!$userId) {
+                $user = $request->user();
 
-        // ✅ AMBIL USER DARI DATABASE (bypass Eloquent)
-        $user = \DB::table('users')->where('id', $userId)->first();
+                if ($user) {
+                    $userId = $user->id;
+                    Log::info('[FCM] User ID retrieved from Sanctum user()', ['user_id' => $userId]);
+                } else {
+                    Log::warning('[FCM] No user found - skipping FCM delete but returning success');
 
-        if (!$user || !$user->fcm_token) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User tidak punya FCM token'
-            ], 400);
-        }
+                    // Return success anyway (biar logout bisa lanjut)
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'FCM token cleared (no active session)',
+                    ]);
+                }
+            }
 
-        // ✅ KIRIM TEST NOTIFICATION
-        $fcmService = new \App\Services\FcmService();
-        $result = $fcmService->sendToUser(
-            $user->fcm_token,
-            'Test Notifikasi 🔥',
-            'Ini adalah test notifikasi dari server. Kalau muncul, berarti FCM setup udah BENER!',
-            ['type' => 'test', 'timestamp' => now()->toIso8601String()]
-        );
-
-        return response()->json([
-            'success' => $result,
-            'message' => $result ? '✅ Notifikasi berhasil dikirim!' : '❌ Gagal kirim notifikasi',
-            'user' => [
-                'id' => $user->id,
-                'nama' => $user->nama,
-                'has_token' => !empty($user->fcm_token),
-            ]
-        ]);
-    } catch (\Exception $e) {
-        \Log::error('❌ Test notification error: ' . $e->getMessage());
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Error: ' . $e->getMessage()
-        ], 500);
-    }
-}
-
-public function deleteToken(Request $request)
-{
-    try {
-        $userId = $request->attributes->get('auth_user_id');
-
-        if (!$userId) {
-            Log::error('❌ User ID not found in request');
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized',
-            ], 401);
-        }
-
-        Log::info('🗑️ Deleting FCM token', ['user_id' => $userId]);
-
-        // ✅ Set fcm_token jadi NULL
-        DB::table('users')
-            ->where('id', $userId)
-            ->update([
-                'fcm_token' => null,
-                'updated_at' => now(),
+            Log::info('[FCM] Delete token request', [
+                'user_id' => $userId,
             ]);
 
-        Log::info('✅ FCM token deleted successfully', ['user_id' => $userId]);
+            // Cek apakah user ada
+            $userExists = DB::table('users')->where('id', $userId)->exists();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'FCM token deleted successfully',
-        ]);
-    } catch (\Exception $e) {
-        Log::error('❌ Error deleting FCM token', [
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-        ]);
+            if (!$userExists) {
+                Log::warning('[FCM] User not found in database', ['user_id' => $userId]);
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to delete FCM token',
-            'error' => $e->getMessage(),
-        ], 500);
+                // Return success anyway (user sudah tidak ada = token juga tidak ada)
+                return response()->json([
+                    'success' => true,
+                    'message' => 'FCM token cleared (user not found)',
+                ]);
+            }
+
+            // HAPUS FCM TOKEN & DEVICE_ID
+            DB::table('users')
+                ->where('id', $userId)
+                ->update([
+                    'fcm_token' => null,
+                    'device_id' => null,
+                    'updated_at' => now(),
+                ]);
+
+            Log::info('[FCM] Token deleted successfully', [
+                'user_id' => $userId,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'FCM token deleted successfully',
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('[FCM] Token delete failed', [
+                'user_id' => $request->attributes->get('auth_user_id'),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            // Return success anyway (jangan halangi logout)
+            return response()->json([
+                'success' => true,
+                'message' => 'FCM token cleared (with error)',
+            ]);
+        }
     }
-}
 }

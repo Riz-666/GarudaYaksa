@@ -16,7 +16,7 @@ class SimpleSanctumAuth
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated'
-            ], 401); 
+            ], 401);    
         }
 
         // ✅ PAKE SANCTUM HELPER (bypass infinite loop)

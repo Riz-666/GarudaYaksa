@@ -66,26 +66,54 @@ class DashboardController extends Controller
     /**
      * Get statistics only
      */
-    public function getStatistics(Request $request)
-    {
-        try {
-            $userId = $request->attributes->get('auth_user_id');
-            $statistics = $this->getStatisticsData($userId);
+    private function getStatisticsData($userId)
+{
+    // ✅ Hitung pending: diajukan + diproses
+    $pendingCount = Pendaftaran::where('user_id', $userId)
+        ->whereIn('status', ['diajukan', 'diproses'])
+        ->count();
 
-            return response()->json([
-                'success' => true,
-                'data' => $statistics,
-            ]);
+    // Total pendaftaran (semua status)
+    $totalPendaftaran = Pendaftaran::where('user_id', $userId)->count();
 
-        } catch (\Exception $e) {
-            Log::error('❌ Get Statistics Error: ' . $e->getMessage());
+    // Formulir menunggu (diajukan)
+    $formulirMenunggu = Pendaftaran::where('user_id', $userId)
+        ->where('status', 'diajukan')
+        ->count();
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve statistics',
-            ], 500);
-        }
-    }
+    // Sedang diproses
+    $sedangDiproses = Pendaftaran::where('user_id', $userId)
+        ->where('status', 'diproses')
+        ->count();
+
+    // Pendaftaran disetujui/diterima
+    $pendaftaranDiterima = Pendaftaran::where('user_id', $userId)
+        ->where('status', 'diterima')
+        ->count();
+
+    // Notifikasi baru
+    $notifikasiBaru = Pendaftaran::where('user_id', $userId)
+        ->whereIn('status', ['diproses', 'diterima', 'ditolak'])
+        ->where('updated_at', '>', now()->subDays(7))
+        ->count();
+
+    // ✅ Tambahkan data untuk quota check
+    $maxAllowed = 3;
+    $remaining = max(0, $maxAllowed - $pendingCount);
+    $hasReachedMax = $pendingCount >= $maxAllowed;
+
+    return [
+        'total_pendaftaran' => $totalPendaftaran,
+        'pending_count' => $pendingCount, // ✅ TAMBAHKAN INI
+        'formulir_menunggu' => $formulirMenunggu,
+        'sedang_diproses' => $sedangDiproses,
+        'pendaftaran_diterima' => $pendaftaranDiterima,
+        'notifikasi_baru' => $notifikasiBaru,
+        'max_allowed' => $maxAllowed, // ✅ TAMBAHKAN INI
+        'remaining' => $remaining, // ✅ TAMBAHKAN INI
+        'has_reached_max' => $hasReachedMax, // ✅ TAMBAHKAN INI
+    ];
+}
 
     /**
      * Get recent activities only
@@ -113,42 +141,6 @@ class DashboardController extends Controller
         }
     }
 
-    // ========== PRIVATE METHODS ==========
-
-    private function getStatisticsData($userId)
-    {
-        // Total pendaftaran
-        $totalPendaftaran = Pendaftaran::where('user_id', $userId)->count();
-
-        // Formulir menunggu (diajukan)
-        $formulirMenunggu = Pendaftaran::where('user_id', $userId)
-            ->where('status', 'diajukan')
-            ->count();
-
-        // Sedang diproses
-        $sedangDiproses = Pendaftaran::where('user_id', $userId)
-            ->where('status', 'diproses')
-            ->count();
-
-        // Pendaftaran disetujui/diterima
-        $pendaftaranDiterima = Pendaftaran::where('user_id', $userId)
-            ->where('status', 'diterima')
-            ->count();
-
-        // Notifikasi baru (pendaftaran yang di-update dalam 7 hari terakhir dengan status diproses/diterima/ditolak)
-        $notifikasiBaru = Pendaftaran::where('user_id', $userId)
-            ->whereIn('status', ['diproses', 'diterima', 'ditolak'])
-            ->where('updated_at', '>', now()->subDays(7))
-            ->count();
-
-        return [
-            'total_pendaftaran' => $totalPendaftaran,
-            'formulir_menunggu' => $formulirMenunggu,
-            'sedang_diproses' => $sedangDiproses,
-            'pendaftaran_diterima' => $pendaftaranDiterima,
-            'notifikasi_baru' => $notifikasiBaru,
-        ];
-    }
 
     private function getRecentActivitiesData($userId, $limit = 5)
     {

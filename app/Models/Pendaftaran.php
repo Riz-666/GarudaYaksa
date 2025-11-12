@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB; // ✅ TAMBAHKAN INI
+use Illuminate\Support\Facades\DB;
 
 class Pendaftaran extends Model
 {
@@ -13,8 +13,8 @@ class Pendaftaran extends Model
 
     protected $table = 'pendaftaran';
 
+    // ✅ Fillable (field yang boleh diisi mass assignment)
     protected $fillable = [
-        'no_pendaftaran',
         'tahun_ajaran',
         'user_id',
         'usia_anak',
@@ -42,7 +42,17 @@ class Pendaftaran extends Model
         'hp_ortu',
         'no_hp_darurat',
         'catatan_khusus',
-        'status',
+        // ✅ JANGAN TAMBAHKAN 'status' dan 'no_pendaftaran' di sini
+    ];
+
+    // ✅ Guarded (field yang TIDAK boleh diisi dari request)
+    protected $guarded = [
+        'id',
+        'no_pendaftaran', // Auto-generate
+        'status',         // Hanya bisa diubah oleh kepsek/guru
+        'created_at',
+        'updated_at',
+        'deleted_at',
     ];
 
     protected $casts = [
@@ -53,24 +63,41 @@ class Pendaftaran extends Model
         'tahun_ajaran' => 'integer',
     ];
 
-    // Relasi ke User (Orang Tua)
+    // ========================================
+    // RELATIONSHIPS
+    // ========================================
+
+    /**
+     * Relasi ke User (Orang Tua)
+     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Relasi ke Dokumen
+    /**
+     * Relasi ke Dokumen
+     */
     public function dokumen()
     {
         return $this->hasOne(DokumenPendaftaran::class);
     }
 
+    /**
+     * Relasi ke Testimoni
+     */
     public function testimoni()
     {
         return $this->hasOne(Testimoni::class, 'pendaftaran_id');
     }
 
-    // Accessor untuk nama program
+    // ========================================
+    // ACCESSORS
+    // ========================================
+
+    /**
+     * Accessor untuk nama program
+     */
     public function getProgramNameAttribute()
     {
         $programs = [
@@ -82,18 +109,27 @@ class Pendaftaran extends Model
         return $programs[$this->program] ?? '-';
     }
 
-    // Accessor untuk status badge
+    /**
+     * Accessor untuk status badge
+     */
     public function getStatusBadgeAttribute()
     {
         $badges = [
             'diajukan' => '<span class="badge bg-warning">Diajukan</span>',
             'diproses' => '<span class="badge bg-info">Sedang Diproses</span>',
             'diterima' => '<span class="badge bg-success">Diterima</span>',
+            'ditolak' => '<span class="badge bg-danger">Ditolak</span>',
         ];
         return $badges[$this->status] ?? '-';
     }
 
-    // ✅ FIX: Generate nomor pendaftaran otomatis
+    // ========================================
+    // BOOT METHOD (Auto-generate nomor pendaftaran)
+    // ========================================
+
+    /**
+     * ✅ Generate nomor pendaftaran otomatis saat create
+     */
     protected static function boot()
     {
         parent::boot();
@@ -105,7 +141,10 @@ class Pendaftaran extends Model
         });
     }
 
-    // ✅ FIX: Gunakan DB::table() BUKAN Eloquent untuk avoid infinite loop
+    /**
+     * ✅ Generate nomor pendaftaran (format: REG-YYYYMM-XXXX)
+     * Gunakan DB::table() untuk avoid infinite loop
+     */
     public static function generateNoPendaftaran()
     {
         $tahun = date('Y');
@@ -127,5 +166,52 @@ class Pendaftaran extends Model
         }
 
         return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+    }
+
+    // ========================================
+    // SCOPES (Query Helpers)
+    // ========================================
+
+    /**
+     * Scope: Filter by status
+     */
+    public function scopeByStatus($query, $status)
+    {
+        $allowedStatuses = ['diajukan', 'diproses', 'diterima', 'ditolak'];
+
+        if (in_array($status, $allowedStatuses)) {
+            return $query->where('status', $status);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Scope: Filter by user
+     */
+    public function scopeByUser($query, $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    /**
+     * Scope: Filter by tahun ajaran
+     */
+    public function scopeByTahunAjaran($query, $tahun)
+    {
+        return $query->where('tahun_ajaran', $tahun);
+    }
+
+    /**
+     * Scope: Search by nama siswa
+     */
+    public function scopeSearch($query, $search)
+    {
+        if (!empty($search)) {
+            $sanitizedSearch = strip_tags($search);
+            return $query->where('nama_siswa', 'like', "%{$sanitizedSearch}%");
+        }
+
+        return $query;
     }
 }
