@@ -500,3 +500,16 @@
             justify-content: center;
         }
     }
+
+    /* Sweet Alert Custom Styling */
+.swal-validation-popup {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.swal-validation-content {
+    font-size: 14px;
+}
+
+.swal-validation-content i.fa-times-circle {
+    margin-right: 8px;
+}

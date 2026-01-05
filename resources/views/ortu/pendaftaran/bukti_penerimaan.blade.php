@@ -15,7 +15,7 @@
         body {
             font-family: 'Times New Roman', Times, serif;
             font-size: 12pt;
-            line-height: 1.6;
+            line-height: 1.8;
             color: #000;
             padding: 40px 50px;
         }
@@ -83,15 +83,16 @@
 
         .isi-surat {
             text-align: justify;
-            margin: 75px 50px 75px 50px;
+            margin: 50px 50px 50px 50px;
         }
 
         .isi-surat p {
-            margin-bottom: 15px;
+            margin-bottom: 18px;
+            line-height: 2;
         }
 
         .data-siswa {
-            margin: 25px 0 25px 40px;
+            margin: 30px 0 30px 40px;
         }
 
         .data-siswa table {
@@ -100,12 +101,13 @@
         }
 
         .data-siswa td {
-            padding: 5px 0;
+            padding: 7px 0;
             vertical-align: top;
+            line-height: 1.6;
         }
 
         .data-siswa td:first-child {
-            width: 200px;
+            width: 240px;
             font-weight: 500;
         }
 
@@ -115,16 +117,30 @@
         }
 
         .ketentuan {
-            margin: 25px 0;
+            margin: 30px 0;
             padding-left: 20px;
+        }
+
+        .ketentuan p {
+            margin-bottom: 15px;
         }
 
         .ketentuan ol {
             margin-left: 20px;
+            line-height: 2;
         }
 
         .ketentuan li {
-            margin-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ketentuan ul {
+            margin-top: 8px;
+            margin-left: 20px;
+        }
+
+        .ketentuan ul li {
+            margin-bottom: 6px;
         }
 
         .ttd {
@@ -173,17 +189,31 @@
         .badge-terima {
             background-color: #28a745;
             color: white;
-            padding: 8px 20px;
+            padding: 10px 25px;
             border-radius: 5px;
             font-weight: bold;
             display: inline-block;
             margin: 20px 0;
+            font-size: 11pt;
+            letter-spacing: 0.5px;
         }
 
         .highlight {
             background-color: #fff3cd;
             padding: 2px 5px;
             font-weight: bold;
+        }
+
+        .catatan-penting {
+            margin: 25px 0;
+            padding: 15px 20px;
+            background-color: #fff3cd;
+            border-left: 4px solid #f0ad4e;
+            line-height: 2;
+        }
+
+        .catatan-penting strong {
+            color: #856404;
         }
     </style>
 </head>
@@ -202,6 +232,7 @@
             <p>Telp: {{ $siteSetting->telp }} | Email: {{ $siteSetting->email }}</p>
         </div>
     </div>
+
     <!-- NOMOR SURAT -->
     <div class="nomor-surat">
         <p class="no">Nomor: {{ $pendaftaran->no_pendaftaran }}/PSB/{{ date('Y') }}</p>
@@ -212,28 +243,26 @@
     <!-- ISI SURAT -->
     <div class="isi-surat">
         <p>Kepada Yth.<br>
-            <strong>Bapak {{ $pendaftaran->nama_ayah }} & Ibu {{ $pendaftaran->nama_ibu }}</strong><br>
+            <strong>Bapak/Ibu {{ $pendaftaran->nama_ayah }} / {{ $pendaftaran->nama_ibu }}</strong><br>
             Di tempat
         </p>
 
-        <p style="margin-top: 20px;">Assalamu'alaikum Warahmatullahi Wabarakatuh,</p>
+        <p style="margin-top: 25px;"><em>Assalamu'alaikum Warahmatullahi Wabarakatuh</em>,</p>
 
         <p>Dengan hormat,</p>
 
-        <p>Berdasarkan hasil seleksi dan verifikasi dokumen pendaftaran siswa baru Tahun Ajaran
-            {{ $pendaftaran->tahun_ajaran }}/{{ $pendaftaran->tahun_ajaran + 1 }}, dengan ini kami menyampaikan bahwa:
-        </p>
+        <p>Berdasarkan hasil seleksi dan verifikasi berkas pendaftaran siswa baru Tahun Ajaran {{ $pendaftaran->tahun_ajaran }}/{{ $pendaftaran->tahun_ajaran + 1 }}, dengan ini kami sampaikan bahwa putra/putri Bapak/Ibu dengan identitas sebagai berikut:</p>
 
         <!-- DATA SISWA -->
         <div class="data-siswa">
             <table>
                 <tr>
-                    <td>Nama Calon Siswa</td>
+                    <td>Nama Lengkap</td>
                     <td>:</td>
                     <td><strong>{{ strtoupper($pendaftaran->nama_siswa) }}</strong></td>
                 </tr>
                 <tr>
-                    <td>NIK</td>
+                    <td>Nomor Induk Kependudukan </td>
                     <td>:</td>
                     <td>{{ $pendaftaran->nik_siswa }}</td>
                 </tr>
@@ -243,55 +272,25 @@
                     <td>
                         @if ($pendaftaran->ttl_siswa)
                             @php
-                                // 1. Pisahkan string berdasarkan koma
                                 $parts = explode(',', $pendaftaran->ttl_siswa, 2);
-
-                                // 2. Ambil bagian kota (sebelum koma)
                                 $cityPart = trim($parts[0] ?? '');
+                                $datePart = trim($parts[1] ?? $parts[0]);
 
-                                // 3. Ambil bagian tanggal (setelah koma) dan hilangkan spasi
-                                $datePart = trim($parts[1] ?? $parts[0]); // Fallback jika tidak ada koma
-
-                                // 4. Array untuk menerjemahkan nama bulan Inggris ke Indonesia
                                 $bulanInggris = [
-                                    'January',
-                                    'February',
-                                    'March',
-                                    'April',
-                                    'May',
-                                    'June',
-                                    'July',
-                                    'August',
-                                    'September',
-                                    'October',
-                                    'November',
-                                    'December',
+                                    'January', 'February', 'March', 'April', 'May', 'June',
+                                    'July', 'August', 'September', 'October', 'November', 'December',
                                 ];
                                 $bulanIndonesia = [
-                                    'Januari',
-                                    'Februari',
-                                    'Maret',
-                                    'April',
-                                    'Mei',
-                                    'Juni',
-                                    'Juli',
-                                    'Agustus',
-                                    'September',
-                                    'Oktober',
-                                    'November',
-                                    'Desember',
+                                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
                                 ];
 
-                                // 5. Terjemahkan nama bulan dalam string tanggal
                                 $translatedDatePart = str_replace($bulanInggris, $bulanIndonesia, $datePart);
 
-                                // 6. Gabungkan kembali kota dan tanggal yang sudah diterjemahkan
-                                // Jika tidak ada koma asli, $cityPart akan berisi seluruh string awal, jadi kita tampilkan yang sudah diterjemahkan saja.
-                                // Jika ada koma, kita gabungkan.
                                 if (count($parts) > 1) {
                                     $finalOutput = $cityPart . ', ' . $translatedDatePart;
                                 } else {
-                                    $finalOutput = $translatedDatePart; // Atau $pendaftaran->ttl_siswa jika ingin fallback ke string asli
+                                    $finalOutput = $translatedDatePart;
                                 }
                             @endphp
                             {{ $finalOutput }}
@@ -306,64 +305,56 @@
                     <td>{{ $pendaftaran->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                 </tr>
                 <tr>
-                    <td>Program</td>
+                    <td>Program Pendidikan</td>
                     <td>:</td>
                     <td><strong class="highlight">{{ $pendaftaran->program_name }}</strong></td>
                 </tr>
             </table>
         </div>
 
-        <p style="text-align: center;">
-            <span class="badge-terima"><i class="fa fa-check"></i> DITERIMA SEBAGAI SISWA BARU</span>
-        </p>
-
-        <p>Kami ucapkan selamat kepada putra/putri Bapak/Ibu yang telah
-            <strong>{{ strtoupper($pendaftaran->status) }}</strong> sebagai siswa baru di
-            {{ $siteSetting->nama_sekolah }}.
-        </p>
+        <p>Telah <strong>DITERIMA</strong> sebagai siswa baru di {{ $siteSetting->nama_sekolah }}. Kami mengucapkan selamat dan menyambut dengan penuh sukacita kehadiran putra/putri Bapak/Ibu di lingkungan sekolah kami.</p>
 
         <!-- KETENTUAN -->
         <div class="ketentuan">
-            <p><strong>Selanjutnya, mohon untuk melakukan hal-hal berikut:</strong></p>
+            <p><strong>Selanjutnya, kami mohon kesediaan Bapak/Ibu untuk melaksanakan hal-hal sebagai berikut:</strong></p>
             <ol>
-                <li>Melakukan <strong>registrasi ulang</strong> paling lambat <strong>14 hari</strong> sejak surat ini
-                    diterbitkan dengan membawa:
-                    <ul style="margin-top: 5px; margin-left: 20px;">
-                        <li>Surat penerimaan ini (print/cetak)</li>
-                        <li>Fotocopy dokumen pendaftaran (KTP, KK, Akta Kelahiran, KMS)</li>
-                        <li>Pas foto 3x4 sebanyak 4 lembar</li>
+                <li><strong>Registrasi Ulang</strong><br>
+                    Melakukan registrasi ulang paling lambat <strong>14 (empat belas) hari kalender</strong> sejak tanggal diterbitkannya surat ini dengan membawa kelengkapan berkas:
+                    <ul>
+                        <li>Surat penerimaan ini (dalam bentuk cetak/print)</li>
+                        <li>Fotokopi dokumen pendaftaran (KTP Orang Tua, Kartu Keluarga, Akta Kelahiran, dan Kartu Menuju Sehat)</li>
+                        <li>Pas foto berwarna terbaru ukuran 3x4 cm sebanyak 4 (empat) lembar</li>
                     </ul>
                 </li>
-                <li>Melakukan pembayaran <strong>uang pangkal</strong> dan <strong>SPP bulan pertama</strong> saat
-                    registrasi ulang</li>
-                <li>Mengikuti <strong>Masa Pengenalan Lingkungan Sekolah (MPLS)</strong> yang akan dijadwalkan kemudian
-                </li>
-                <li>Mematuhi seluruh peraturan dan tata tertib yang berlaku di {{ $siteSetting->nama_sekolah }}</li>
+                <li><strong>Pembayaran Administrasi</strong><br>
+                    Melakukan pembayaran uang pangkal dan Sumbangan Pembinaan Pendidikan (SPP) bulan pertama pada saat registrasi ulang sesuai dengan ketentuan yang berlaku</li>
+                <li><strong>Masa Pengenalan Lingkungan Sekolah (MPLS)</strong><br>
+                    Mengikuti kegiatan Masa Pengenalan Lingkungan Sekolah yang akan dijadwalkan dan diinformasikan kemudian melalui pengumuman resmi sekolah</li>
+                <li><strong>Ketentuan dan Tata Tertib</strong><br>
+                    Mematuhi seluruh peraturan, tata tertib, dan norma-norma yang berlaku di lingkungan {{ $siteSetting->nama_sekolah }}</li>
             </ol>
         </div>
 
-        <p><strong>Catatan Penting:</strong><br>
-            Apabila dalam waktu <strong>14 hari</strong> tidak melakukan registrasi ulang, maka penerimaan ini
-            dinyatakan <strong>BATAL</strong> dan kursi akan diberikan kepada calon siswa lain yang terdaftar dalam
-            daftar tunggu.</p>
+        <!-- CATATAN PENTING -->
+        <div class="catatan-penting">
+            <p><strong>PERHATIAN PENTING:</strong></p>
+            <p>Apabila dalam jangka waktu <strong>14 (empat belas) hari kalender</strong> sejak diterbitkannya surat ini Bapak/Ibu tidak melakukan registrasi ulang tanpa pemberitahuan tertulis kepada pihak sekolah, maka penerimaan ini akan <strong>DIBATALKAN</strong> secara otomatis dan kesempatan akan diberikan kepada calon siswa lain yang terdaftar dalam daftar tunggu.</p>
+        </div>
 
-        <p style="margin-top: 20px;">Demikian surat penerimaan ini kami sampaikan. Atas perhatian dan kerjasamanya, kami
-            ucapkan terima kasih.</p>
+        <p style="margin-top: 25px;">Demikian surat penerimaan ini kami sampaikan. Atas perhatian dan kerja sama yang baik dari Bapak/Ibu, kami ucapkan terima kasih.</p>
 
-        <p style="margin-top: 15px;">Wassalamu'alaikum Warahmatullahi Wabarakatuh</p>
+        <p style="margin-top: 20px;"><em>Wassalamu'alaikum Warahmatullahi Wabarakatuh</em></p>
     </div>
 
     <!-- TTD -->
     <div class="row ttd-class">
         <div class="col-md-8"></div>
         <div class="col-md-6">
-            <div class="ttd-section" style="position: relative;"> <!-- Tambahkan position: relative ke container -->
-
+            <div class="ttd-section" style="position: relative;">
                 <p>{{ $siteSetting->kota ?? 'Bogor' }}, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
                 <p>{{ $kepalaSekolah->jabatan ?? 'Kepala Sekolah' }}</p>
                 <p>{{ $siteSetting->nama_sekolah }}</p>
 
-                <!-- Placeholder untuk menjaga ruang agar tidak tumpang tindih sebelum gambar muncul -->
                 <div style="height: 90px; margin: 5px 0;"></div>
 
                 <p class="nama-ttd">{{ $kepalaSekolah->nama }}</p>
@@ -371,35 +362,19 @@
                     <p>NIP. {{ $kepalaSekolah->nip }}</p>
                 @endif
 
-                <!-- Gambar Tanda Tangan (Diletakkan di lapisan atas) -->
-                <div
-                    style="
-                position: absolute;
-                top: 10px; /* Sesuaikan ini untuk mengatur jarak dari atas container */
-                left: 32%;
-                transform: translateX(-50%); /* Untuk memusatkan gambar secara horizontal */
-                width: 160px; /* Sesuaikan ukuran sesuai kebutuhan */
-                height: auto;
-                z-index: 10; /* Pastikan z-index lebih tinggi dari elemen lain */
-                opacity: 0.7; /* Atur transparansi sesuai keinginan */
-                pointer-events: none; /* (Opsional) Agar gambar tidak menghalangi interaksi teks jika PDF interaktif) */
-            ">
-                    <img src="{{ public_path('images/ttd.png') }}" alt="Tanda Tangan"
-                        style="width: 250px; height: auto; max-height: 350px; object-fit: contain;">
+                <div style="position: absolute; top: 10px; left: 32%; transform: translateX(-50%); width: 160px; height: auto; z-index: 10; opacity: 0.7; pointer-events: none;">
+                    <img src="{{ public_path('images/ttd.png') }}" alt="Tanda Tangan" style="width: 250px; height: auto; max-height: 350px; object-fit: contain;">
                 </div>
-
             </div>
         </div>
     </div>
 
-
-
     <!-- FOOTER -->
     <div class="footer">
-        <p>Dokumen ini dicetak secara otomatis melalui sistem dan sah tanpa tanda tangan basah</p>
-        <p>Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y H:i:s') }} WIB | No. Pendaftaran:
-            {{ $pendaftaran->no_pendaftaran }}</p>
+        <p><em>Dokumen ini dicetak secara otomatis melalui sistem dan sah tanpa tanda tangan basah</em></p>
+        <p>Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y, H:i:s') }} WIB | Nomor Pendaftaran: {{ $pendaftaran->no_pendaftaran }}</p>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>

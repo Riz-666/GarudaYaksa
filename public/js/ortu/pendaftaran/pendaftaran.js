@@ -54,30 +54,78 @@ function validateStep(step) {
     const currentFormStep = document.querySelector(`.form-step[data-step="${step}"]`);
     const requiredInputs = currentFormStep.querySelectorAll('[required]');
     let isValid = true;
+    let errorMessages = [];
 
     requiredInputs.forEach(input => {
-        if (!input.value) {
-            isValid = false;
-            input.classList.add('is-invalid');
-            if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('invalid-feedback')) {
-                const feedback = document.createElement('div');
-                feedback.className = 'invalid-feedback';
-                feedback.textContent = 'Field ini wajib diisi';
-                input.parentNode.appendChild(feedback);
+        const fieldLabel = input.closest('.form-group')?.querySelector('.form-label')?.textContent.replace('*', '').trim() || 'Field';
+
+        // Cek radio button
+        if (input.type === 'radio') {
+            const radioName = input.name;
+            const isChecked = currentFormStep.querySelector(`input[name="${radioName}"]:checked`);
+            if (!isChecked && !errorMessages.some(msg => msg.includes(fieldLabel))) {
+                isValid = false;
+                errorMessages.push(`<i class="fas fa-times-circle text-danger"></i> ${fieldLabel} belum dipilih`);
             }
-        } else {
-            input.classList.remove('is-invalid');
+        }
+        // Cek file input
+        else if (input.type === 'file') {
+            if (!input.files || input.files.length === 0) {
+                isValid = false;
+                errorMessages.push(`<i class="fas fa-times-circle text-danger"></i> ${fieldLabel} belum diupload`);
+            }
+        }
+        // Cek input text, number, date, dll
+        else {
+            if (!input.value || input.value.trim() === '') {
+                isValid = false;
+                errorMessages.push(`<i class="fas fa-times-circle text-danger"></i> ${fieldLabel} belum diisi`);
+            }
+            // Validasi khusus untuk NIK
+            else if (input.name === 'nik_siswa' && input.value.length !== 16) {
+                isValid = false;
+                errorMessages.push(`<i class="fas fa-times-circle text-danger"></i> NIK harus 16 digit (sekarang: ${input.value.length} digit)`);
+            }
+            // Validasi khusus untuk nomor HP
+            else if ((input.name === 'hp_ortu' || input.name === 'no_hp_darurat') && input.value && input.value.length < 10) {
+                isValid = false;
+                errorMessages.push(`<i class="fas fa-times-circle text-danger"></i> ${fieldLabel} minimal 10 digit`);
+            }
         }
     });
 
     if (!isValid) {
+        // Hilangkan duplikat pesan error
+        const uniqueErrors = [...new Set(errorMessages)];
+
+        // Batasi maksimal 8 pesan yang ditampilkan
+        const displayErrors = uniqueErrors.slice(0, 8);
+        const moreErrors = uniqueErrors.length > 8 ? `<br><i class="fas fa-ellipsis-h"></i> <em>dan ${uniqueErrors.length - 8} kesalahan lainnya</em>` : '';
+
+        const errorList = displayErrors.join('<br>');
+
         Swal.fire({
             icon: 'warning',
-            title: 'Peringatan',
-            text: 'Mohon lengkapi semua field yang wajib diisi!',
-            confirmButtonColor: '#b10d14'
+            title: '<strong>Data Belum Lengkap</strong>',
+            html: `
+                <div style="text-align: left; max-height: 400px; overflow-y: auto; padding: 10px;">
+                    <p style="margin-bottom: 15px; color: #666;">Mohon lengkapi field berikut:</p>
+                    <div style="line-height: 1.8;">
+                        ${errorList}
+                        ${moreErrors}
+                    </div>
+                </div>
+            `,
+            confirmButtonColor: '#b10d14',
+            confirmButtonText: '<i class="fas fa-check"></i> Mengerti',
+            width: '600px',
+            customClass: {
+                popup: 'swal-validation-popup',
+                htmlContainer: 'swal-validation-content'
+            }
         });
     }
+
     return isValid;
 }
 

@@ -232,40 +232,46 @@
         }
 
         /* DOKUMEN IMAGES */
-        .dokumen-images {
-            margin-top: 25px;
-            page-break-before: always;
-        }
+.dokumen-images {
+    margin-top: 25px;
+    page-break-before: always;
+}
 
-        .dokumen-image-item {
-            margin-bottom: 25px;
-            page-break-inside: avoid;
-        }
+.dokumen-image-item {
+    margin-bottom: 25px;
+    page-break-inside: avoid;
+}
 
-        .dokumen-image-label {
-            background-color: #495057;
-            color: white;
-            padding: 8px 12px;
-            font-weight: bold;
-            font-size: 10pt;
-            border-radius: 3px 3px 0 0;
-        }
+.dokumen-image-label {
+    background-color: #495057;
+    color: white;
+    padding: 8px 12px;
+    font-weight: bold;
+    font-size: 10pt;
+}
 
-        .dokumen-image-container {
-            border: 2px solid #dee2e6;
-            border-top: none;
-            padding: 10px;
-            text-align: center;
-            background-color: #f8f9fa;
-            border-radius: 0 0 3px 3px;
-        }
+.dokumen-image-container {
+    border: 2px solid #dee2e6;
+    border-top: none;
+    padding: 10px;
+    text-align: center;
+    background-color: #f8f9fa;
+    min-height: 400px; /* TAMBAH INI - minimal height */
+    max-height: 600px; /* TAMBAH INI - maksimal height */
+    display: flex; /* TAMBAH INI */
+    align-items: center; /* TAMBAH INI - center vertical */
+    justify-content: center; /* TAMBAH INI - center horizontal */
+    overflow: hidden; /* TAMBAH INI - potong kalo kegedean */
+}
 
-        .dokumen-image-container img {
-            max-width: 100%;
-            height: auto;
-            border: 1px solid #ccc;
-            border-radius: 3px;
-        }
+.dokumen-image-container img {
+    max-width: 90%; /* UBAH DARI 100% JADI 90% */
+    max-height: 550px; /* TAMBAH INI - fix height maksimal */
+    width: auto; /* TAMBAH INI - maintain aspect ratio */
+    height: auto; /* KEEP INI */
+    border: 1px solid #ccc;
+    object-fit: contain; /* TAMBAH INI - gambar ga gepeng */
+}
 
         .ttd {
             margin-top: 50px;

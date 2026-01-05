@@ -127,4 +127,6 @@
     border-radius: 12px;
     font-size: 0.75rem;
     font-weight: 600;
+    width: 60px;
+    text-align: center;
 }

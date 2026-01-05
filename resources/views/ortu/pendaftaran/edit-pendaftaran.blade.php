@@ -362,10 +362,15 @@
                             <div class="file-upload-box">
                                 @if (isset($dokumen->pas_foto))
                                     <div class="current-file">
-                                        <img src="{{ asset('storage/' . $dokumen->pas_foto) }}" alt="Pas Foto">
+                                        {{-- Ganti dari asset('storage/...') ke route view dokumen --}}
+                                        <img src="{{ route('ortu.formulir.dokumen.view', ['id' => $pendaftaran->id, 'jenis' => 'pas_foto']) }}"
+                                            alt="Pas Foto"
+                                            style="max-width: 150px; max-height: 200px; object-fit: cover; border-radius: 8px;">
                                         <div class="file-info">
                                             <div class="file-name">{{ basename($dokumen->pas_foto) }}</div>
-                                            <div class="file-size">{{ $dokumen->pas_foto_size ?? 'N/A' }}</div>
+                                            <div class="file-size">
+                                                {{ round(Storage::disk('local')->size($dokumen->pas_foto) / 1024, 2) }} KB
+                                            </div>
                                         </div>
                                         <a href="{{ route('ortu.formulir.dokumen.view', ['id' => $pendaftaran->id, 'jenis' => 'pas_foto']) }}"
                                             class="btn-view-file" target="_blank">
@@ -519,5 +524,43 @@
 
 @endsection
 @section('scripts')
-    <script src="{{ asset('js/ortu/pendaftaran/pendaftaran.js') }}"></script>
+    <script src="{{ asset('js/ortu/pendaftaran/edit-pendaftaran.js') }}"></script>
+
+    {{-- Sweet Alert untuk Error Validasi dari Backend --}}
+    @if (session('swal_error_validation'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: '<strong>Validasi Gagal!</strong>',
+                    html: `
+                        <div style="text-align: left; max-height: 400px; overflow-y: auto; padding: 10px;">
+                            <p style="margin-bottom: 15px; color: #666;">Mohon perbaiki kesalahan berikut:</p>
+                            <div style="line-height: 1.8;">
+                                {!! session('swal_error_list') !!}
+                            </div>
+                        </div>
+                    `,
+                    confirmButtonColor: '#b10d14',
+                    confirmButtonText: '<i class="fas fa-check"></i> Mengerti',
+                    width: '600px'
+                });
+            });
+        </script>
+    @endif
+
+    {{-- Sweet Alert untuk Success/Error/Warning Biasa --}}
+    @if (session('swal_title'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                Swal.fire({
+                    icon: '{{ session('swal_icon', 'info') }}',
+                    title: '{{ session('swal_title') }}',
+                    text: '{{ session('swal_text') }}',
+                    confirmButtonColor: '#b10d14',
+                    confirmButtonText: 'OK'
+                });
+            });
+        </script>
+    @endif
 @endsection

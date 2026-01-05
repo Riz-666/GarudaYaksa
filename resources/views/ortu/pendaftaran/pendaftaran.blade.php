@@ -478,4 +478,26 @@
 
 @section('scripts')
     <script src="{{ asset('js/ortu/pendaftaran/pendaftaran.js') }}"></script>
+
+    @if(session('swal_error_validation'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'error',
+                title: '<strong>Validasi Gagal!</strong>',
+                html: `
+                    <div style="text-align: left; max-height: 400px; overflow-y: auto; padding: 10px;">
+                        <p style="margin-bottom: 15px; color: #666;">Mohon perbaiki kesalahan berikut:</p>
+                        <div style="line-height: 1.8;">
+                            {!! session('swal_error_list') !!}
+                        </div>
+                    </div>
+                `,
+                confirmButtonColor: '#b10d14',
+                confirmButtonText: '<i class="fas fa-check"></i> Mengerti',
+                width: '600px'
+            });
+        });
+    </script>
+@endif
 @endsection

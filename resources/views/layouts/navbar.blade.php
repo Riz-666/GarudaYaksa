@@ -19,9 +19,10 @@
                         Tentang Kami
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ Route('profile') }}">Profil Sekolah</a></li>
+                        <li><a class="dropdown-item" href="{{ Route('profile') }}#profile">Profil Sekolah</a></li>
                         <li><a class="dropdown-item" href="{{ Route('profile') }}#pengajar">Guru & Staff</a></li>
                         <li><a class="dropdown-item" href="{{ Route('profile') }}#fasilitas">Fasilitas</a></li>
+                        <li><a class="dropdown-item" href="{{ Route('profile') }}#maps">Kontak & Lokasi</a></li>
                     </ul>
                 </li>
                 <li class="nav-item dropdown">
@@ -51,9 +52,6 @@
                         <li><a class="dropdown-item" href="{{ Route('formulir.pendaftaran') }}">Formulir Online</a></li>
                         <li><a class="dropdown-item" href="{{ Route('biaya.index') }}">Biaya Pendidikan</a></li>
                     </ul>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ Route('profile') }}#maps">Kontak</a>
                 </li>
                 @auth
                     <!-- User Dropdown -->

@@ -8,7 +8,7 @@
 
 @section('body')
     <!-- Header Section -->
-    <section class="profile-header">
+    <section class="profile-header" id="profile">
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-lg-8 mx-auto text-center">

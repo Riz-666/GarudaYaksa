@@ -102,12 +102,21 @@ class PendaftaranController extends Controller
         ]);
 
         if ($validator->fails()) {
+            $errors = $validator->errors()->all();
+
+            // Format error messages dengan icon
+            $formattedErrors = array_map(function($error) {
+                return '<i class="fas fa-times-circle text-danger"></i> ' . $error;
+            }, array_slice($errors, 0, 8));
+
+            $errorList = implode('<br>', $formattedErrors);
+            $moreErrors = count($errors) > 8 ? '<br><i class="fas fa-ellipsis-h"></i> <em>dan ' . (count($errors) - 8) . ' kesalahan lainnya</em>' : '';
+
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput()
-                ->with('swal_title', 'Validasi Gagal!')
-                ->with('swal_text', 'Periksa kembali data yang Anda masukkan.')
-                ->with('swal_icon', 'error');
+                ->with('swal_error_validation', true)
+                ->with('swal_error_list', $errorList . $moreErrors);
         }
 
         DB::beginTransaction();
@@ -470,16 +479,32 @@ public function update(Request $request, $id)
         'kms' => 'nullable|mimes:jpg,jpeg,png,pdf|max:2048',
     ], [
         'nik_siswa.unique' => 'NIK sudah terdaftar dalam sistem.',
+        'pas_foto.required' => 'Pas foto wajib diupload.',
+        'foto_ktp.required' => 'Foto KTP wajib diupload.',
+        'kartu_keluarga.required' => 'Kartu Keluarga wajib diupload.',
+        'akta_kelahiran.required' => 'Akta Kelahiran wajib diupload.',
         '*.max' => 'Ukuran file maksimal 2MB.',
+        'program.required' => 'Program pendidikan wajib dipilih',
+        'jenis_pendaftaran.required' => 'Jenis pendaftaran wajib dipilih',
+        'nama_siswa.required' => 'Nama lengkap anak wajib diisi',
     ]);
 
     if ($validator->fails()) {
+        $errors = $validator->errors()->all();
+
+        // Format error messages dengan icon
+        $formattedErrors = array_map(function($error) {
+            return '<i class="fas fa-times-circle text-danger"></i> ' . $error;
+        }, array_slice($errors, 0, 10));
+
+        $errorList = implode('<br>', $formattedErrors);
+        $moreErrors = count($errors) > 10 ? '<br><i class="fas fa-ellipsis-h"></i> <em>dan ' . (count($errors) - 10) . ' kesalahan lainnya</em>' : '';
+
         return redirect()->back()
             ->withErrors($validator)
             ->withInput()
-            ->with('swal_title', 'Validasi Gagal!')
-            ->with('swal_text', 'Periksa kembali data yang Anda masukkan.')
-            ->with('swal_icon', 'error');
+            ->with('swal_error_validation', true)
+            ->with('swal_error_list', $errorList . $moreErrors);
     }
 
     DB::beginTransaction();
